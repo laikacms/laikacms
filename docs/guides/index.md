@@ -20,7 +20,7 @@ Two integration shapes are supported, in increasing order of complexity:
 
 The primary documented integration path is the **Standalone Worker (BYO storage)** wiring: you
 construct a
-[`StorageRepository`](https://contentia.dev/docs/reference/api/contentia/storage/classes/StorageRepository),
+[`StorageRepository`](https://contentia.dev/reference/api/contentia/storage/classes/StorageRepository),
 wrap it in the Catalog document/asset repos, and expose them through `contentiaApi(...)`. Everything
 else (admin shell, OAuth2, framework bridges) builds on top of that handler.
 
@@ -44,5 +44,5 @@ else (admin shell, OAuth2, framework bridges) builds on top of that handler.
   SvelteKit, Astro, Nuxt, AdonisJS, FoalTS, and more).
 - **[AI assistant](./ai-assistant)** — mount `@laikacms/server/ai` for the editor's chat and session
   endpoints;
-  [`DecapAiConfig`](https://contentia.dev/docs/reference/api/server/ai/interfaces/DecapAiConfig)
+  [`DecapAiConfig`](https://contentia.dev/reference/api/server/ai/interfaces/DecapAiConfig)
   options, session callbacks, and authorization.

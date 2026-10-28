@@ -13,7 +13,7 @@ it.
 | Admin UI (the Decap fork)              | `@laikacms/decap-cms`                         | [Fork overview](./guides/fork)                                    |
 | Laika CMS server pieces                | `@laikacms/server` (`embedded`, `ai`)         | [Quickstart](./guides/quickstart-fs), [AI](./guides/ai-assistant) |
 | Scaffolding                            | `laikacli` (`laika create`, `laika generate`) | [Starter templates](./contributing/starters)                      |
-| Content API, storage, auth, Vite/Astro | `contentia`, `@contentia/*`                   | [contentia.dev/docs](https://contentia.dev/docs/)                 |
+| Content API, storage, auth, Vite/Astro | `contentia`, `@contentia/*`                   | [contentia.dev](https://contentia.dev/)                 |
 
 ## Start here
 

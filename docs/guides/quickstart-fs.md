@@ -5,7 +5,7 @@ This guide walks you through running Laika on a plain Node.js server using files
 simplest possible self-hosted setup — no cloud provider account required.
 
 For a broader overview of the system see
-[architecture](https://contentia.dev/docs/concepts/architecture).
+[architecture](https://contentia.dev/concepts/architecture).
 
 ---
 
@@ -60,7 +60,7 @@ pnpm add --allow-build=esbuild --allow-build=msgpackr-extract \
 > **Subpath exports:** the snippet below imports from `contentia/storage-fs`,
 > `contentia/documents-catalog`, `contentia/assets-catalog`, `contentia/catalog-convention`, and
 > `contentia/storage-serializers-json`. All of them come with `pnpm add laikacms`. See
-> [Imports](https://contentia.dev/docs/reference/imports) for every import path.
+> [Imports](https://contentia.dev/reference/imports) for every import path.
 
 > **Other formats:** swap `contentia/storage-serializers-json` for
 > `contentia/storage-serializers-yaml` if you prefer YAML files, and change `'json'` to `'yaml'` in
@@ -158,11 +158,11 @@ serve({ fetch: api.fetch, port: 3000 }, () => {
 ```
 
 > **Which settings provider?**
-> [`ConventionCatalogProvider`](https://contentia.dev/docs/reference/api/contentia/catalog-convention/classes/ConventionCatalogProvider)
+> [`ConventionCatalogProvider`](https://contentia.dev/reference/api/contentia/catalog-convention/classes/ConventionCatalogProvider)
 > maps collection names to same-name storage folders and auto-creates its settings object on first
 > use — no seeding required. It is the right choice for this quickstart and for most simple setups.
 > Switch to
-> [`DecapCatalogProvider`](https://contentia.dev/docs/reference/api/contentia/catalog-decap/classes/DecapCatalogProvider)
+> [`DecapCatalogProvider`](https://contentia.dev/reference/api/contentia/catalog-decap/classes/DecapCatalogProvider)
 > (`contentia/catalog-decap`) when you need the server and browser Decap configs to stay in sync
 > from one source of truth (it derives collection/folder/media mappings from a Decap config JSON you
 > seed into storage), or when you need multi-folder or nested collection support.
@@ -170,7 +170,7 @@ serve({ fetch: api.fetch, port: 3000 }, () => {
 > **Production auth:** the `authenticateAccessToken` callback above accepts a hard-coded dev token.
 > For production, replace it with a real validator (JWT verification, database session lookup, etc.)
 > or use the bundled
-> [`contentiaOauth2`](https://contentia.dev/docs/reference/api/server/oauth2/functions/contentiaOauth2)
+> [`contentiaOauth2`](https://contentia.dev/reference/api/server/oauth2/functions/contentiaOauth2)
 > helper — see [Decap Integration](./auth).
 
 > **Other base paths:** if you mount behind a reverse proxy at a different prefix, change
@@ -328,7 +328,7 @@ collections:
 > `format: json` on collection `<name>`.``
 
 > **`language` field in stored content:**
-> [`CatalogDocumentsRepository`](https://contentia.dev/docs/reference/api/contentia/documents/catalog/classes/CatalogDocumentsRepository)
+> [`CatalogDocumentsRepository`](https://contentia.dev/reference/api/contentia/documents/catalog/classes/CatalogDocumentsRepository)
 > co-locates the document language with its content in storage. When Decap saves an entry that has
 > no i18n configuration, it sends `language: "und"` (undetermined per BCP 47). As a result, every
 > stored `.json` file includes a `language: "und"` key alongside your declared fields:
@@ -343,7 +343,7 @@ collections:
 
 The backend constructs its API URL as `base_url + api_root` → `http://localhost:3000/api`. All
 document, asset, storage, and health endpoints are served under that prefix by the
-[`contentiaApi`](https://contentia.dev/docs/reference/api/server/api/functions/contentiaApi) server
+[`contentiaApi`](https://contentia.dev/reference/api/server/api/functions/contentiaApi) server
 started in §2.
 
 The `dev_token` value is sent as a Bearer token by the Decap admin; the server's
@@ -401,7 +401,7 @@ Node.js 22 or later.
 
 ### Key requirement
 
-[`FileSystemStorageRepository`](https://contentia.dev/docs/reference/api/contentia/storage/fs/classes/FileSystemStorageRepository)
+[`FileSystemStorageRepository`](https://contentia.dev/reference/api/contentia/storage/fs/classes/FileSystemStorageRepository)
 reads and writes files at `rootDirectory`. In production you need a **persistent volume** attached
 to that path so content survives restarts and redeploys.
 
@@ -481,8 +481,8 @@ docker run -p 3000:3000 -v $(pwd)/content:/app/content laika-api
 - [Local Mode Dev Editing](./local-mode) — skip the separate API server in dev: mount the JSON:API
   on the Vite dev server and use `resolveLaikaBackend` to switch automatically between local and
   remote
-- [Architecture](https://contentia.dev/docs/concepts/architecture) — understand the layered design
+- [Architecture](https://contentia.dev/concepts/architecture) — understand the layered design
 - [Decap Integration](./) — OAuth2, widgets, media library
-- [API Reference](https://contentia.dev/docs/reference/json-api/) — full JSON:API endpoint reference
-- [Repositories](https://contentia.dev/docs/concepts/repositories) — swap to R2, S3, or other
+- [API Reference](https://contentia.dev/reference/json-api/) — full JSON:API endpoint reference
+- [Repositories](https://contentia.dev/concepts/repositories) — swap to R2, S3, or other
   backends

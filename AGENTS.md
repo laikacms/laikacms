@@ -29,7 +29,7 @@ content-API code here**; send it to Contentia.
 ## Documentation
 
 Docs are in `docs/` (served at laikacms.com/docs). Link to Contentia docs with absolute URLs
-(`https://contentia.dev/docs/...`), never relative paths into a tree that is no longer here.
+(`https://contentia.dev/...`), never relative paths into a tree that is no longer here.
 
 ## Code Style
 

@@ -1,6 +1,6 @@
 # @laikacms/server
 
-The Laika CMS server pieces that sit on top of [`@contentia/server`](https://contentia.dev/docs/):
+The Laika CMS server pieces that sit on top of [`@contentia/server`](https://contentia.dev/):
 an all-in-one embedded Decap backend for Node.js, and the chat/session endpoints behind the Decap
 editor's AI assistant. Both are thin and opinionated; the generic JSON:API router and the OAuth 2.0
 server they build on are Contentia's (`@contentia/server/api`, `@contentia/server/oauth2`).
@@ -74,7 +74,7 @@ config.
 
 The `User` type, the `authorize` gate, CORS and advisory entry locking are all
 `@contentia/server/api` features; see its
-[reference](https://contentia.dev/docs/reference/api/server/api/).
+[reference](https://contentia.dev/reference/api/server/api/).
 
 ### `ai` — the editor assistant
 

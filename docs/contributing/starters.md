@@ -45,4 +45,4 @@ If you prefer to wire an app without the wizard, these building blocks are the r
   (Workers / R2), `contentia/storage/drizzle`, `contentia/storage/webdav`, etc.
 
 See the [guides](../guides/) for detailed wiring instructions and Contentia's
-[Getting Started](https://contentia.dev/docs/guides/getting-started) for the content API itself.
+[Getting Started](https://contentia.dev/guides/getting-started) for the content API itself.

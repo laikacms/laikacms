@@ -23,11 +23,11 @@ const LINKS = [
   { title: 'Guides', blurb: 'Workers, admin shell, auth, widgets, AI', href: '/docs/guides/' },
   { title: 'The decap-cms fork', blurb: 'The admin UI and how it differs from upstream', href: '/docs/guides/fork' },
   { title: 'Starters', blurb: 'Six templates behind npx laikacli create', href: '/docs/contributing/starters' },
-  { title: 'Contentia', blurb: 'The content API underneath', href: 'https://contentia.dev/docs/' },
+  { title: 'Contentia', blurb: 'The content API underneath', href: 'https://contentia.dev/' },
   {
     title: 'API Reference',
     blurb: 'Every method on the JSON:API surface',
-    href: 'https://contentia.dev/docs/reference/json-api/',
+    href: 'https://contentia.dev/reference/json-api/',
   },
 ];
 

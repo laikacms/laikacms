@@ -1,7 +1,7 @@
 # Standalone Worker (BYO storage)
 
 This is the primary integration path. Wire the pieces by hand: pick a
-[`StorageRepository`](https://contentia.dev/docs/reference/api/contentia/storage/classes/StorageRepository),
+[`StorageRepository`](https://contentia.dev/reference/api/contentia/storage/classes/StorageRepository),
 wrap it in the Catalog document/asset repos, and expose them through `contentiaApi(...)`. The
 resulting `api.fetch` is a Web-standard `(Request) => Promise<Response>` handler you mount on a
 catch-all route.
@@ -33,16 +33,16 @@ app.all('/api/decap/*', async c => {
 ```
 
 Swap
-[`R2StorageRepository`](https://contentia.dev/docs/reference/api/contentia/storage/r2/classes/R2StorageRepository)
+[`R2StorageRepository`](https://contentia.dev/reference/api/contentia/storage/r2/classes/R2StorageRepository)
 for any other `StorageRepository` implementation to change where content lives:
 
 | Subpath                     | Class                                                                                                                              | Where                           |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `contentia/storage-fs`      | [`FileSystemStorageRepository`](https://contentia.dev/docs/reference/api/contentia/storage/fs/classes/FileSystemStorageRepository) | Node.js local disk              |
+| `contentia/storage-fs`      | [`FileSystemStorageRepository`](https://contentia.dev/reference/api/contentia/storage/fs/classes/FileSystemStorageRepository) | Node.js local disk              |
 | `contentia/storage-r2`      | `R2StorageRepository`                                                                                                              | Cloudflare R2                   |
 | `contentia/storage-s3`      | S3 shim → `R2StorageRepository`                                                                                                    | AWS S3 / MinIO / B2 / DO Spaces |
-| `contentia/storage-drizzle` | [`DrizzleStorageRepository`](https://contentia.dev/docs/reference/api/contentia/storage/drizzle/classes/DrizzleStorageRepository)  | Any SQL DB via Drizzle ORM      |
-| `contentia/storage-webdav`  | [`WebDavStorageRepository`](https://contentia.dev/docs/reference/api/contentia/storage/webdav/classes/WebDavStorageRepository)     | Any RFC 4918 WebDAV server      |
+| `contentia/storage-drizzle` | [`DrizzleStorageRepository`](https://contentia.dev/reference/api/contentia/storage/drizzle/classes/DrizzleStorageRepository)  | Any SQL DB via Drizzle ORM      |
+| `contentia/storage-webdav`  | [`WebDavStorageRepository`](https://contentia.dev/reference/api/contentia/storage/webdav/classes/WebDavStorageRepository)     | Any RFC 4918 WebDAV server      |
 
 > `FileSystemStorageRepository` requires `node:fs` and a writable local filesystem, so it runs on
 > **Node.js** and **Deno 2** (which supports `node:` built-ins) but not on edge runtimes (Cloudflare
@@ -55,7 +55,7 @@ constructed.
 
 ### Seeding the server-side Decap config
 
-[`DecapCatalogProvider`](https://contentia.dev/docs/reference/api/contentia/catalog-decap/classes/DecapCatalogProvider)
+[`DecapCatalogProvider`](https://contentia.dev/reference/api/contentia/catalog-decap/classes/DecapCatalogProvider)
 reads your Decap config object from storage on **every** content request — it uses the `collections`
 array to resolve collection → folder mappings, field schemas, and media paths. Before any document
 or asset operation will succeed, seed that config into storage once (e.g. in a setup script, a
@@ -90,12 +90,12 @@ await runTask(
 
 **Serializer requirement.** The config object is structured data. Your storage instance must
 register a serializer that round-trips arbitrary objects —
-[`yamlSerializer`](https://contentia.dev/docs/reference/api/contentia/serializers/yaml/variables/yamlSerializer),
-[`jsonSerializer`](https://contentia.dev/docs/reference/api/contentia/serializers/json/variables/jsonSerializer),
+[`yamlSerializer`](https://contentia.dev/reference/api/contentia/serializers/yaml/variables/yamlSerializer),
+[`jsonSerializer`](https://contentia.dev/reference/api/contentia/serializers/json/variables/jsonSerializer),
 or
-[`markdownSerializer`](https://contentia.dev/docs/reference/api/contentia/serializers/markdown/variables/markdownSerializer)
+[`markdownSerializer`](https://contentia.dev/reference/api/contentia/serializers/markdown/variables/markdownSerializer)
 all work. Do **not** use
-[`rawSerializer`](https://contentia.dev/docs/reference/api/contentia/serializers/raw/variables/rawSerializer):
+[`rawSerializer`](https://contentia.dev/reference/api/contentia/serializers/raw/variables/rawSerializer):
 it stores only a plain `body` string and discards all other fields, so seeding with it silently
 writes an empty config and every content request still fails.
 

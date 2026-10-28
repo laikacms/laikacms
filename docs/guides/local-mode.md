@@ -147,7 +147,7 @@ production.
 
 ## See also
 
-- [Vite plugin reference](https://contentia.dev/docs/guides/vite) — full `localApi` option docs and
+- [Vite plugin reference](https://contentia.dev/guides/vite) — full `localApi` option docs and
   `mountLocalApi` for custom dev servers
 - [FileSystem + Decap quickstart](./quickstart-fs) — end-to-end setup without local mode
 - [Serving the Admin Shell](./admin-shell) — esbuild compile step

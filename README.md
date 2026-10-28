@@ -70,7 +70,7 @@ including serving the admin bundle.
   version**
 - [Guides](./docs/guides/index.md): quickstart, standalone Worker, admin shell, auth, widgets, AI
 - [Starter templates](./docs/contributing/starters.md)
-- [Contentia docs](https://contentia.dev/docs/) for the content API itself
+- [Contentia docs](https://contentia.dev/) for the content API itself
 
 ## Contributing
 

@@ -6,7 +6,7 @@ with esbuild, then serve the resulting files as static assets.
 > **Why not esm.sh / import maps?** esm.sh re-bundles packages on the fly but does not fully resolve
 > deep `export *` barrel chains. The `@laikacms/decap-cms/backends/laika` subpath depends on symbols
 > re-exported through several barrel layers (e.g.
-> [`DocumentsCompatibilityDate`](https://contentia.dev/docs/reference/api/contentia/documents/type-aliases/DocumentsCompatibilityDate))
+> [`DocumentsCompatibilityDate`](https://contentia.dev/reference/api/contentia/documents/type-aliases/DocumentsCompatibilityDate))
 > that esm.sh's bundler drops, so the admin silently fails to load. esbuild resolves all transitive
 > imports at build time and produces a self-contained bundle with no runtime CDN dependency.
 
@@ -78,7 +78,7 @@ CMS.init({
 
 > **`base_url` is required.** Without it, Decap cannot locate the Laika API and the admin shows
 > "Missing required configuration: base_url and app_id are required". Set it to the origin where
-> your [`contentiaApi`](https://contentia.dev/docs/reference/api/server/api/functions/contentiaApi)
+> your [`contentiaApi`](https://contentia.dev/reference/api/server/api/functions/contentiaApi)
 > handler runs (e.g. `http://localhost:3000` locally, your public URL in production).
 >
 > **`dev_token`** lets the Decap admin authenticate without a full OAuth2 flow during development —

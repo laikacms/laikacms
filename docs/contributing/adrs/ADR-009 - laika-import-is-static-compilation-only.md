@@ -82,4 +82,4 @@ shim is needed for that use case either.
 - **Local mode is the dev-experience answer.** `localApi: true` in the Vite plugin (plus
   `resolveLaikaBackend` in the admin entry) covers the dev-editing use case that a shim might
   otherwise be asked to solve. See [Local Mode Dev Editing](../../guides/local-mode) and
-  [Vite](https://contentia.dev/docs/guides/vite).
+  [Vite](https://contentia.dev/guides/vite).

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress';
 
 const websiteUrl = 'https://laikacms.com/';
-const contentiaDocs = 'https://contentia.dev/docs/';
+const contentiaDocs = 'https://contentia.dev/';
 
 export default defineConfig({
   title: 'Laika CMS',

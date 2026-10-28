@@ -36,7 +36,7 @@
 
 Keep this repo to what is Laika-specific. Generic content-API code (a repository, a storage backend,
 a serializer, a JSON:API change) belongs in [Contentia](https://github.com/contentia-dev/contentia),
-whose [Architecture](https://contentia.dev/docs/concepts/architecture) page describes its layering.
+whose [Architecture](https://contentia.dev/concepts/architecture) page describes its layering.
 
 ## Effect-based repositories
 
