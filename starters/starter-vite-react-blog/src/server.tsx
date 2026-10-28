@@ -15,7 +15,7 @@
 import path from 'node:path';
 
 import express from 'express';
-import { collectStream, runTask } from 'laikacms/compat';
+import { collectStream, runTask } from 'contentia/compat';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { laika } from './laika.js';

@@ -1,20 +1,35 @@
 # AI Agents Guide
 
-Laika CMS is a **modular, runtime-agnostic content API**. One API over any storage backend, works
-with any JavaScript runtime.
+Laika CMS is the **opinionated Decap CMS distribution** on top of the
+[Contentia](https://contentia.dev) content API. This repository holds only the Laika-specific glue:
 
-## Principles
+- `packages/server` (`@laikacms/server`): `embedded`, an all-in-one filesystem Decap backend built
+  on `@contentia/server/api`, and `ai`, the chat/session endpoints behind the editor assistant.
+- `apps/cli` (`laikacli`): `laika create` (scaffold an app from a starter) and `laika generate`
+  (typed TypeScript from the Decap config).
+- `starters/`: the six starter apps the wizard copies. Their own pnpm workspace, pinned to published
+  versions.
+- `docs/` and `apps/website`: laikacms.com/docs and laikacms.com.
 
-1. **Modularity** - Each package has a single responsibility
-2. **Runtime Agnostic** - Avoid Node.js-specific APIs in core packages
-3. **Minimal Dependencies** - Keep bundle sizes small and reduce the likelihood of rogue packages
+Everything generic (repositories, storage backends, serializers, the JSON:API, OAuth2, the Vite and
+Astro integrations, git-host adapters, the VS Code extension, the local storage server CLI) lives in
+[contentia-dev/contentia](https://github.com/contentia-dev/contentia) and is consumed here as
+published `contentia` / `@contentia/*` packages. The admin UI is the
+[`@laikacms/decap-cms` fork](https://github.com/laikacms/decap-cms). **Do not reintroduce generic
+content-API code here**; send it to Contentia.
+
+## Naming
+
+- "Laika CMS", `@laikacms/*`, laikacms.com: this product and the Decap fork.
+- "Contentia", `contentia`, `@contentia/*`, contentia.dev: the content API.
+- `createLaikaBackend()`, the Decap backend id `'laika'`, `createEmbeddedLaika()`: Laika names, keep
+  them. `contentiaApi`, `ContentiaError`, `ContentiaTask`, the `contentia:` Vite protocol: Contentia
+  names, import them.
 
 ## Documentation
 
-Docs are in `docs/` folder (no separate website). Use relative links:
-
-- To other docs: `[Architecture](./concepts/architecture.md)`
-- To packages: `[storage](./packages/domain/storage)`
+Docs are in `docs/` (served at laikacms.com/docs). Link to Contentia docs with absolute URLs
+(`https://contentia.dev/docs/...`), never relative paths into a tree that is no longer here.
 
 ## Code Style
 
@@ -26,82 +41,18 @@ Docs are in `docs/` folder (no separate website). Use relative links:
 
 ## Do NOT
 
-- Add Node.js-specific APIs to domain packages
-- Avoid exposing Effect types in public APIs
 - Add heavy dependencies without discussion
+- Expose Effect types in public APIs
 - **Create `.github/workflows/*.yml` files.** GitHub Actions billing is frozen fleet-wide
   (2026-06-17). New checks belong in husky hooks / `package.json` scripts. Existing workflows are
   grandfathered — do not delete them. The only override is a commit message containing
   `[owner-approved-workflow]`.
 
-## Recoverable warnings & delegation: `runValueForwarding`
+## Recoverable warnings
 
-`LaikaTask` and `LaikaStream` both carry recoverable warnings (and progress events) as first-class
-metadata alongside the resolved value or stream data. Backends emit warnings via
-`emit.recoverableError(err)` when something partially failed but the operation still produced a
-usable result (e.g. an R2 readback fell back to a synthesised resource, a corrupt row was skipped,
-an unreadable subfolder was passed over).
-
-When you write a higher-level repository that delegates to a lower-level one (e.g. a
-`documents-catalog` method calling `this.storageRepository.createObject(...)`), use the
-**forwarding** drainers — not the discarding ones:
-
-```ts
-// ✅ Forward inner warnings into the outer task's emit
-return LaikaTask.make<Document>(emit =>
-  Effect.gen({ self: this }, function*() {
-    const obj = yield* LaikaTask.runValueForwarding(
-      this.storageRepository.createObject({ ... }),
-      emit,
-    );
-    return this.toDocument(create.key, obj);
-  })
-);
-
-// ❌ Drops inner warnings — they die at the delegation boundary
-const obj = yield* LaikaTask.runValue(this.storageRepository.createObject({ ... }));
-```
-
-Same rule for streams: `LaikaStream.runCollectForwarding(stream, emit)` instead of
-`LaikaStream.runCollect(stream)`.
-
-`runValue` / `runCollect` are still correct for top-level boundary code (an API server draining a
-task into a Promise, test setup, etc.) — they're only a footgun inside a `make` body that's part of
-a delegation chain.
-
-### Routing warnings into observability
-
-The Decap backend's `onWarning` hook is the recommended attach point for routing recoverable
-warnings into a host app's observability stack. The callback receives the typed `LaikaError`
-directly, so its `.code` / `.message` / `.cause` / `.translation` fields are all available for
-tagging.
-
-When tagging warnings into Sentry / OpenTelemetry / Datadog / etc., prefer the following conventions
-so distributed traces stay correlatable across the pipeline:
-
-| Tag / attribute       | Source                          | Notes                                              |
-| --------------------- | ------------------------------- | -------------------------------------------------- |
-| `laika.warning.code`  | `error.code` (e.g. `not_found`) | The typed LaikaError code; stable across releases. |
-| `laika.warning.title` | `error.title`                   | Human-readable group label.                        |
-| `laika.warning.repo`  | host-supplied                   | Which repository surfaced it (e.g. `storage-r2`).  |
-| `laika.warning.op`    | host-supplied                   | The operation in progress (e.g. `createObject`).   |
-
-Treat warnings as **breadcrumbs**, not exceptions — they describe partial-success states, so
-recording them at `level: 'warning'` (Sentry) / severity `WARN` (OTel) keeps alerting on real
-failures, not user-visible partial successes. Example:
-
-```ts
-const LaikaBackend = createLaikaBackend({
-  onWarning: e => {
-    Sentry.addBreadcrumb({
-      category: 'laika.warning',
-      level: 'warning',
-      message: e.message,
-      data: { 'laika.warning.code': e.code, 'laika.warning.title': e.title },
-    });
-  },
-});
-```
-
-If you also send a metric counter, use a `laika_warning_total` counter labelled by `code` — not by
-`message`, since messages carry per-call detail strings that would explode cardinality.
+Contentia's `ContentiaTask` / `ContentiaStream` carry recoverable warnings alongside results. When
+code here delegates to a Contentia repository inside a `make` body, use the forwarding drainers
+(`ContentiaTask.runValueForwarding`, `ContentiaStream.runCollectForwarding`) so warnings reach the
+outer caller. The Decap backend's `onWarning` hook (in the fork) is the attach point for routing
+them into observability; tag with `laika.warning.code` / `laika.warning.title` and count with a
+`laika_warning_total` metric labelled by `code`, never by `message`.

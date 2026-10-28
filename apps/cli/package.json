@@ -1,15 +1,13 @@
 {
   "name": "laikacli",
   "version": "0.2.1",
-  "description": "The Laika CMS command-line interface (`laikacli`, short alias `laika`): local dev storage server, config-to-typed-TypeScript codegen, and storage repository migrations.",
+  "description": "The Laika CMS command-line interface (`laikacli`, short alias `laika`): scaffold a Laika CMS app from a starter and generate a typed module from the Decap config.",
   "keywords": [
-    "headless-cms",
-    "content-management",
     "laikacms",
+    "decap-cms",
     "cli",
-    "storage",
-    "local",
-    "development"
+    "scaffold",
+    "starter"
   ],
   "author": "Sem Postma <sem@laikacms.com>",
   "license": "MIT",
@@ -44,25 +42,16 @@
   "dependencies": {
     "@effect/platform-node": "catalog:default",
     "@effect/platform-node-shared": "catalog:default",
-    "@standard-schema/spec": "catalog:schema",
-    "bcryptjs": "catalog:",
     "effect": "catalog:default",
-    "undici": "catalog:default",
-    "ws": "catalog:default",
     "es-module-lexer": "catalog:",
-    "gray-matter": "catalog:",
     "import-meta-resolve": "catalog:",
     "js-yaml": "catalog:",
-    "json-schema": "catalog:schema",
-    "minimatch": "catalog:",
-    "trash": "catalog:"
+    "undici": "catalog:default",
+    "ws": "catalog:default"
   },
   "devDependencies": {
-    "@hono/node-server": "^2.0.2",
     "@types/js-yaml": "catalog:types",
     "@types/node": "catalog:types",
-    "hono": "catalog:server",
-    "laikacms": "workspace:*",
     "rimraf": "catalog:tools",
     "tsup": "catalog:tools",
     "typescript": "catalog:tools",

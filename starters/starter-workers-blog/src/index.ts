@@ -5,27 +5,27 @@
  * `createEmbeddedLaika` — that helper hardcodes `FileSystemStorageRepository`
  * which requires `node:fs` and is incompatible with the Workers runtime.
  *
- * Instead we wire the lower-level `laikaApi` by hand:
+ * Instead we wire the lower-level `contentiaApi` by hand:
  *   R2StorageRepository (native Cloudflare R2 binding)
  *   → DecapCatalogProvider (reads Decap config from R2)
  *   → CatalogDocumentsRepository
  *   → CatalogAssetsRepository
- *   → laikaApi({ documents, storage, assets, basePath, auth })
+ *   → contentiaApi({ documents, storage, assets, basePath, auth })
  *
  * Doc gap surfaced: there is no `createEmbeddedLaika` equivalent for edge
  * runtimes.  If you need one, open an issue at github.com/laikacms/laikacms.
  */
-import { CatalogAssetsRepository } from 'laikacms/assets-catalog';
-import { collectStream, runTask } from 'laikacms/compat';
-import { DecapCatalogProvider } from 'laikacms/catalog-decap';
-import { CatalogDocumentsRepository } from 'laikacms/documents-catalog';
-import { jsonSerializer } from 'laikacms/storage-serializers-json';
-import { markdownSerializer } from 'laikacms/storage-serializers-markdown';
-import { rawSerializer } from 'laikacms/storage-serializers-raw';
-import { yamlSerializer } from 'laikacms/storage-serializers-yaml';
-import { R2StorageRepository } from 'laikacms/storage/r2';
+import { CatalogAssetsRepository } from 'contentia/assets-catalog';
+import { collectStream, runTask } from 'contentia/compat';
+import { DecapCatalogProvider } from 'contentia/catalog-decap';
+import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
+import { jsonSerializer } from 'contentia/storage-serializers-json';
+import { markdownSerializer } from 'contentia/storage-serializers-markdown';
+import { rawSerializer } from 'contentia/storage-serializers-raw';
+import { yamlSerializer } from 'contentia/storage-serializers-yaml';
+import { R2StorageRepository } from 'contentia/storage/r2';
 
-import { laikaApi } from '@laikacms/server/api';
+import { contentiaApi } from '@contentia/server/api';
 
 import { decapConfig } from './decap-config.js';
 
@@ -45,7 +45,7 @@ const serializers = {
 };
 
 interface LaikaResources {
-  api: ReturnType<typeof laikaApi>;
+  api: ReturnType<typeof contentiaApi>;
   documents: CatalogDocumentsRepository;
 }
 
@@ -69,7 +69,7 @@ async function getOrCreate(env: Env): Promise<LaikaResources> {
 
   const devToken = env.DEV_TOKEN ?? 'dev-local-laika-token';
 
-  const api = laikaApi({
+  const api = contentiaApi({
     documents,
     storage,
     assets,

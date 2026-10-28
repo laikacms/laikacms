@@ -4,7 +4,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "HTTP surface for Laika CMS: a single-endpoint JSON:API router over the laikacms repositories, and a self-contained OAuth 2.0 authorization server.",
+  "description": "Laika CMS server pieces: the embedded all-in-one Decap backend and the AI assistant endpoints, on top of @contentia/server.",
   "keywords": [
     "laikacms",
     "headless-cms",
@@ -32,31 +32,6 @@
     "CHANGELOG.md"
   ],
   "exports": {
-    "./api": {
-      "types": "./dist/api/index.d.ts",
-      "import": "./dist/api/index.js",
-      "default": "./dist/api/index.js"
-    },
-    "./oauth2": {
-      "types": "./dist/oauth2/index.d.ts",
-      "import": "./dist/oauth2/index.js",
-      "default": "./dist/oauth2/index.js"
-    },
-    "./oauth2/i18n": {
-      "types": "./dist/oauth2/i18n/index.d.ts",
-      "import": "./dist/oauth2/i18n/index.js",
-      "default": "./dist/oauth2/i18n/index.js"
-    },
-    "./oauth2/i18n/en": {
-      "types": "./dist/oauth2/i18n/translations/en.d.ts",
-      "import": "./dist/oauth2/i18n/translations/en.js",
-      "default": "./dist/oauth2/i18n/translations/en.js"
-    },
-    "./oauth2/i18n/nl": {
-      "types": "./dist/oauth2/i18n/translations/nl.d.ts",
-      "import": "./dist/oauth2/i18n/translations/nl.js",
-      "default": "./dist/oauth2/i18n/translations/nl.js"
-    },
     "./embedded": {
       "types": "./dist/embedded/index.d.ts",
       "import": "./dist/embedded/index.js",
@@ -103,8 +78,9 @@
     "prepack": "node ../../scripts/check-no-pnpm-catalog-deps.mjs"
   },
   "dependencies": {
-    "effect": "catalog:default",
-    "laikacms": "workspace:*"
+    "@contentia/server": "^7.0.0",
+    "contentia": "^7.0.0",
+    "effect": "catalog:default"
   },
   "peerDependencies": {
     "@ai-sdk/anthropic": "^4.0.16",

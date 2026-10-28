@@ -2,9 +2,7 @@
 # up to the repo root. Installs here get their own lockfile and node_modules
 # and have zero effect on the main workspace.
 #
-# Unlike examples/ (which lists ../packages/laikacms as a member to build
-# against the working tree), this workspace canonically links nothing from the
-# monorepo: starters ship as download-and-go templates pinned to published
+# This workspace canonically links nothing from the monorepo: starters ship as download-and-go templates pinned to published
 # LaikaCMS versions, and installing them here must resolve exactly what a user
 # who downloaded one folder would get, except for temporary overrides documented
 # below. CI enforces this with `pnpm check:starters` (no workspace:/catalog:
@@ -12,14 +10,12 @@
 packages:
   - "starter-*"
 
-# Dedupe laikacms to the starters' own range. @laikacms/decap-cms@4.x declares
-# an older laikacms dependency, and without this pnpm installs a second copy
-# whose repository types are incompatible with the starters' laikacms@6 — the
-# opfs starter, which injects repositories into the laika backend, then fails
-# to typecheck. Mirrors the `overrides` block in starter-opfs-blog/package.json
+# Dedupe the core to the starters' own range. The opfs starter injects
+# repositories into the laika backend, so every package must resolve the same
+# `contentia` copy. Mirrors the `overrides` block in starter-opfs-blog/package.json
 # (honored on a standalone install; ignored for members of this workspace).
 overrides:
-  laikacms: "^6.0.0"
+  contentia: "^7.0.0"
 
 # Dependencies whose install scripts are allowed to run (pnpm blocks build
 # scripts by default). esbuild ships its platform binary via postinstall.
@@ -30,7 +26,8 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@esbuild/openharmony-arm64@0.28.2'
-  - '@laikacms/astro@6.0.0'
+  - '@contentia/astro@7.0.0'
+  - '@contentia/server@7.0.0'
+  - '@contentia/github@3.0.0'
   - '@laikacms/server@6.0.0'
-  - '@laikacms/vite-plugin@6.0.0'
-  - laikacms@6.0.0
+  - contentia@7.0.0

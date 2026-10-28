@@ -37,7 +37,7 @@ source domain          laikacms protocol           CMS adapter              user
                         content = opaque JSON)      expectations)
 ```
 
-**Seam 1: source domain to protocol.** The protocol is the whole `laikacms` bounded context: the
+**Seam 1: source domain to protocol.** The protocol is the whole `contentia` bounded context: the
 repository contracts (`DocumentsRepository`, `AssetsRepository`, `StorageRepository`) plus the
 default implementations built on top of other repositories. It knows only atoms, folders, keys,
 metadata, and summaries. The `content` field is an arbitrary JSON object owned by the user's own
@@ -76,7 +76,7 @@ adapter with its own (probably different) opinions.
 
 Recorded in the public docs glossary (`reference/glossary`). The two load-bearing terms:
 
-- **protocol**: the entire `laikacms` bounded context, repository contracts plus default
+- **protocol**: the entire `contentia` bounded context, repository contracts plus default
   implementations. Laika minus the CMS is "basically a protocol".
 - **repository**: one individual contract within the protocol (documents, assets, storage).
 

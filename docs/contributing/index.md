@@ -5,31 +5,21 @@ Laika, see the [Guides](../guides/) instead — this section is for changes to t
 
 ## Orientation
 
-Laika is a monorepo carrying **two core packages**, released together:
+Laika CMS is the opinionated Decap CMS distribution built on [Contentia](https://contentia.dev), the
+content API. This monorepo carries the Laika-specific pieces:
 
-| Package            | What it is                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------- |
-| `laikacms`         | Core domain, HTTP APIs, storage/document/asset implementations, serializers, shared utilities. |
-| `@laikacms/server` | Decap CMS integrations: the Decap-compatible backend, OAuth2, widgets, server adapters.        |
+| Package / app           | What it is                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `@laikacms/server`      | `embedded` (all-in-one filesystem Decap backend) and `ai` (the editor assistant's chat endpoints). |
+| `laikacli`              | `laika create` (scaffold an app from a starter) and `laika generate` (typed Decap config).         |
+| `starters/`             | The six download-and-go starter apps the wizard copies from.                                       |
+| `docs/`, `apps/website` | This documentation site and the marketing site, both in the same pnpm workspace.                   |
 
-Alongside them, `packages/github`, `packages/gitlab`, `packages/bitbucket`, and
-`packages/vite-plugin` hold git-host storage adapters and the dev-server plugin. `docs/` and
-`apps/website` are the documentation site and marketing site, both apps in the same pnpm workspace.
-
-Each core package follows the same layered, DDD-lite structure (see
-[Architecture](../concepts/architecture)):
-
-```
-api      → HTTP surface (storage-api, documents-api, ...)          depends on domain
-domain   → interfaces (StorageRepository, ...), no runtime deps
-impl     → concrete implementations (storage-fs, storage-r2, ...)  depends on domain
-shared   → no internal dependencies (core, crypto, i18n, json-api)
-```
-
-A **domain** package (e.g. `documents`) defines an interface; an **implementation** package (e.g.
-`documents-drizzle`) implements it; an **api** package (e.g. `documents-api`) exposes it over HTTP.
-Use an existing triple under `packages/laikacms/src` (`domain/storage`, `impl/storage-fs`,
-`api/storage-api`) as the reference shape when adding a new one.
+The content API itself (repositories, storage backends, the JSON:API, OAuth2, the Vite and Astro
+integrations, the git-host adapters) lives in the
+[Contentia repository](https://github.com/contentia-dev/contentia) and is consumed here as published
+`contentia` / `@contentia/*` packages. The admin UI is the
+[`@laikacms/decap-cms` fork](https://github.com/laikacms/decap-cms), also its own repository.
 
 ## Guide
 

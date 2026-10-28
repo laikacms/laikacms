@@ -21,7 +21,7 @@ how to get the most out of the content API on your own infrastructure.
 ## Written with Laika
 
 This blog uses the same tools it describes. Each post is a markdown file under `content/posts/` in
-the website's repository, read at build time through `@laikacms/astro`:
+the website's repository, read at build time through `@contentia/astro`:
 
 ```ts
 posts: defineCollection({

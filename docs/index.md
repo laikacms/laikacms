@@ -1,56 +1,28 @@
-# Welcome to <span class="laika-accent">Laika</span>
+# Welcome to <span class="laika-accent">Laika CMS</span>
 
-Laika is a unified abstraction for accessing files, API's and other content. It takes care of all
-the complexities like pagination, batching, concurrency, streaming and discovery. Along with that
-Laika provides easy to use integrations for common web frameworks and a ton of premade opinionated
-adapters.
+Laika CMS is an opinionated, self-hosted CMS: the
+[`@laikacms/decap-cms`](https://github.com/laikacms/decap-cms) admin UI on top of the
+[Contentia](https://contentia.dev) content API. You keep your content in a storage backend you
+choose, Contentia serves it as a JSON:API, and Laika CMS gives editors a Decap admin that talks to
+it.
 
-## Why Laika
+## What lives where
 
-### Laika is the transport, you provide the domain
+| Layer                                  | Package                                       | Docs                                                              |
+| -------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------- |
+| Admin UI (the Decap fork)              | `@laikacms/decap-cms`                         | [Fork overview](./guides/fork)                                    |
+| Laika CMS server pieces                | `@laikacms/server` (`embedded`, `ai`)         | [Quickstart](./guides/quickstart-fs), [AI](./guides/ai-assistant) |
+| Scaffolding                            | `laikacli` (`laika create`, `laika generate`) | [Starter templates](./contributing/starters)                      |
+| Content API, storage, auth, Vite/Astro | `contentia`, `@contentia/*`                   | [contentia.dev/docs](https://contentia.dev/docs/)                 |
 
-The reason to use Laika is that you don't want to model your domain around your CMS or storage
-implementation. The goal of Laika is to get you 90% there. Laika attempts to not hide any details
-from you, or to be opinionated about how you model your data and data retrieval. You can read more
-about the architecture of Laika [here](./concepts/architecture).
+## Start here
 
-### Built for AI
-
-Laika is also extremely useful as a homogeneous data access layer in the age of LLMs. Laika provides
-a built-in MCP server which it feeds with the OpenAPI spec of the JSON:API. Unlike EmDash CMS, it
-only has one 'request' tool.
-
-### What Laika offers
-
-<table>
-  <tr><th colspan="2">Out of the box</th></tr>
-  <tr><td>40+ official adapters</td><td>Real-time updates</td></tr>
-  <tr><td>Pagination and filtering</td><td>Batch operations</td></tr>
-  <tr><td>Streaming listings</td><td>Change feeds and sync tokens</td></tr>
-  <tr><td>Capability discovery</td><td>Any file format</td></tr>
-  <tr><td>Drafts and publishing</td><td>Revision history</td></tr>
-  <tr><td>Linked assets and image variants</td><td>Conflict detection and locks</td></tr>
-  <tr><td>OAuth2, passkeys and 2FA</td><td>Upload sanitization</td></tr>
-  <tr><td>Astro, Vite and Decap integrations</td><td>Starters and CLI bootstrapping</td></tr>
-</table>
-
-<!--@include: ./.vitepress/adapters/logos.md-->
-
-Laika's core sits on top of [Effect.ts](https://effect.website/). It provides the primitives that
-Laika uses, along with some custom primitives like
-[`LaikaTask`](./reference/api/laikacms/core/namespaces/LaikaTask/) and
-[`LaikaStream`](./reference/api/laikacms/core/namespaces/LaikaStream/).
-
-## Architecture Overview
-
-| Layer          | Packages                                             |
-| -------------- | ---------------------------------------------------- |
-| API            | storage-api, documents-api, assets-api, catalog-api  |
-| Domain         | storage, documents, assets, catalog                  |
-| Implementation | storage-r2, storage-fs, documents-drizzle, assets-r2 |
-| Shared         | core, auth, crypto, sanitizer, i18n, json-api        |
-
-Each layer depends only on the layers below it.
+- **[Self-Hosting Quickstart](./guides/quickstart-fs)**: a plain Node.js server with filesystem
+  storage and the Decap admin, no cloud account.
+- **[Guides](./guides/)**: standalone Workers, serving the admin shell, authentication, widgets,
+  framework bridges, the AI assistant.
+- **[`npx laikacli create`](./contributing/starters)**: scaffold one of the six starters and pick
+  the backends, widgets and locales the admin should load.
 
 ## Getting Help
 
@@ -58,7 +30,3 @@ Each layer depends only on the layers below it.
 - **GitHub Discussions** — For questions and discussions
 - **Contributing** — See
   [CONTRIBUTING.md](https://github.com/laikacms/laikacms/blob/develop/CONTRIBUTING.md)
-
-## License
-
-Laika is [MIT licensed](https://github.com/laikacms/laikacms/blob/develop/LICENSE).

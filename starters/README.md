@@ -34,12 +34,12 @@ generates the app's `src/cms.ts` from that selection (flags `--backends`/`--widg
 
 ## Working in this directory
 
-Like `examples/`, this directory is its **own pnpm workspace**
+This directory is its **own pnpm workspace**
 ([`pnpm-workspace.yaml`](./pnpm-workspace.yaml)): running `pnpm install` here (or inside a starter)
 never climbs up into the monorepo's root workspace, and gets its own lockfile and `node_modules`.
 In the canonical state, starters install against **published** LaikaCMS versions so they resolve
-exactly what a user who downloaded one folder would get. To validate a starter against the working
-tree, use `examples/` (workspace-linked `laikacms`).
+exactly what a user who downloaded one folder would get. `pnpm build:starters` at the repo root
+validates them against the working-tree `@laikacms/server`.
 
 ```sh
 cd starters
@@ -53,12 +53,13 @@ Note: `pnpm clean` at the repo root removes `node_modules` everywhere, including
 ## Why not the (monorepo) workspace?
 
 A starter has to install for someone who cloned _just that folder_, so its `package.json` references
-**published** LaikaCMS versions as caret ranges (`"laikacms": "^3.0.1"`) — never `workspace:`,
+**published** versions as caret ranges (`"contentia": "^7.0.0"`, `"@laikacms/server": "^6.0.0"`) — never `workspace:`,
 `catalog:`, `link:`, or `file:` protocols, which only resolve inside this repo.
 
 Those ranges are kept current automatically: the root `version` script runs
 `changeset version && node scripts/sync-starter-versions.mjs`, so every release rewrites each
-starter's `laikacms` / `@laikacms/*` dependency to the just-published version. CI enforces it with
+starter's `@laikacms/*` dependency to the just-published version (the `contentia` / `@contentia/*`
+ranges follow Contentia's releases). CI enforces it with
 `pnpm check:starters` (`scripts/check-starter-versions.mjs`), which fails on version drift or any
 workspace-protocol dependency.
 

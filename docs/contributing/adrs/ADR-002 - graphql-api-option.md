@@ -24,8 +24,8 @@ LaikaCMS exposes three JSON:API HTTP surfaces:
 
 All three servers implement the same pattern: a `fetch(request: Request): Promise<Response>`
 function that routes on URL path and HTTP method, calls repository methods that return
-`LaikaTask<T>` or `LaikaStream<Atom, Done>` (Effect-based typed async streams), and serialises
-results to JSON:API format.
+`ContentiaTask<T>` or `ContentiaStream<Atom, Done>` (Effect-based typed async streams), and
+serialises results to JSON:API format.
 
 The primary editorial client is a lightly patched fork of **Decap CMS**. The `laika-backend.ts`
 adapter translates Decap's `Implementation` interface into LaikaCMS JSON:API calls. Decap has no
@@ -74,8 +74,8 @@ with `graphql-codegen`.
 
 #### Mapping to existing repository abstractions
 
-`StorageRepository` and `DocumentsRepository` both return `LaikaTask<T>` (single-value async
-generator) and `LaikaStream<Atom, Done>` (multi-value async generator). A GraphQL resolver must
+`StorageRepository` and `DocumentsRepository` both return `ContentiaTask<T>` (single-value async
+generator) and `ContentiaStream<Atom, Done>` (multi-value async generator). A GraphQL resolver must
 return a plain `Promise<T>` or throw. The adapter shim is straightforward for single-value tasks
 (`firstResult(gen)` already exists in each server) but requires collecting the full stream before
 returning for list operations — which the JSON:API servers also do today.
@@ -88,8 +88,8 @@ Relationship traversal (e.g., `document.revisions`) would require either:
 2. **Eager joins at the repository level** — expose a new `getDocumentWithRevisions(key)` method on
    `DocumentsRepository`. This leaks GraphQL concerns into the domain layer.
 
-Neither option is clean. The `LaikaTask`/`LaikaStream` abstraction was designed for pull-based,
-one-consumer-at-a-time access; GraphQL's field-resolution model assumes synchronous or
+Neither option is clean. The `ContentiaTask`/`ContentiaStream` abstraction was designed for
+pull-based, one-consumer-at-a-time access; GraphQL's field-resolution model assumes synchronous or
 `Promise`-based nested access, which does not compose naturally with the generator protocol.
 
 #### Infrastructure changes required
@@ -122,8 +122,8 @@ one-consumer-at-a-time access; GraphQL's field-resolution model assumes synchron
 - Schema maintenance burden: every domain change requires three updates (domain model, JSON:API
   serialiser, GraphQL type/resolver).
 - N+1 risk without Dataloader; Dataloader adds complexity that the current codebase does not have.
-- GraphQL over `LaikaTask`/`LaikaStream` is an impedance mismatch; adapters add surface area for
-  bugs.
+- GraphQL over `ContentiaTask`/`ContentiaStream` is an impedance mismatch; adapters add surface area
+  for bugs.
 - Cloudflare Workers / edge deployments may have bundle size constraints that a full GraphQL runtime
   (Apollo Server: ~150 kB; graphql-yoga: ~80 kB) could stress.
 - No current consumer has requested GraphQL.
@@ -190,8 +190,8 @@ and is rejected on feasibility grounds.
    are no known non-Decap consumers of LaikaCMS that have requested GraphQL. Building a GraphQL API
    now is speculative infrastructure for a use case that has not materialised.
 
-2. **Impedance mismatch with the domain model.** The `LaikaTask`/`LaikaStream` abstraction is a
-   pull-based, typed async generator protocol that does not compose naturally with GraphQL's
+2. **Impedance mismatch with the domain model.** The `ContentiaTask`/`ContentiaStream` abstraction
+   is a pull-based, typed async generator protocol that does not compose naturally with GraphQL's
    field-resolution model. Bridging the two requires Dataloader, eager joins, or adapter code that
    adds complexity without adding capability.
 
@@ -240,7 +240,7 @@ and is rejected on feasibility grounds.
 
 - A new package `packages/api/graphql-api` is created.
 - `StorageRepository` and `DocumentsRepository` are wrapped in a thin adapter that converts
-  `LaikaTask<T>` / `LaikaStream<Atom, Done>` to `Promise<T>` / `Promise<T[]>` for resolver
+  `ContentiaTask<T>` / `ContentiaStream<Atom, Done>` to `Promise<T>` / `Promise<T[]>` for resolver
   consumption.
 - Dataloader instances are created per request for list + relationship queries.
 - `Capabilities` gains `graphqlCapability: { supported: true, endpoint: '/graphql' }`.

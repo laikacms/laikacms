@@ -1,17 +1,8 @@
 packages:
-  - "packages/laikacms"
   - "packages/server"
-  - "packages/github"
-  - "packages/gitlab"
-  - "packages/bitbucket"
-  - "packages/vite-plugin"
-  - "packages/astro"
   - "docs"
   - "apps/website"
   - "apps/cli"
-  - "apps/vscode"
-  # Dev workspace opened by the extension's launch config; links the local laikacli build.
-  - "apps/vscode/fixtures/playground"
 
 catalogs:
 
@@ -155,3 +146,4 @@ allowBuilds:
   esbuild: true
   msgpackr-extract: true
   vue-demi: true
+

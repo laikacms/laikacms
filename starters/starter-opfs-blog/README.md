@@ -2,7 +2,7 @@
 
 A blog where **LaikaCMS runs entirely in the browser** — no server, no database, no git remote.
 The Decap admin and the blog both talk to a
-[`WebFsStorageRepository`](https://www.npmjs.com/package/laikacms) (`laikacms/storage/web-fs`)
+[`WebFsStorageRepository`](https://www.npmjs.com/package/laikacms) (`contentia/storage/web-fs`)
 backed by the browser's File System API, wrapped in the same Catalog documents/assets adapters
 the server-side stacks use.
 
@@ -31,7 +31,7 @@ Open the printed URL — the blog is at `/`, the admin at `/admin/`.
 
 ## Working from the monorepo
 
-If you cloned the `laikacms` repository and are running this starter in-place (not via the wizard),
+If you cloned the `contentia` repository and are running this starter in-place (not via the wizard),
 the `starters/pnpm-workspace.yaml` carries `link:` overrides pointing at local builds of packages
 that are ahead of npm. Build those packages first, then install and run:
 

@@ -30,7 +30,7 @@ pnpm add ai @ai-sdk/anthropic
 ```typescript
 import { decapAi } from '@laikacms/server/ai';
 import { anthropic } from '@laikacms/server/ai/providers';
-import { resolveBearer } from 'laikacms/auth';
+import { resolveBearer } from 'contentia/auth';
 
 const ai = decapAi({
   model: anthropic('claude-3-5-sonnet-20241022'),

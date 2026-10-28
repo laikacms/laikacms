@@ -17,18 +17,18 @@
  * See .env.example and the starter's README for GitHub App credentials setup.
  * For the full wiring pattern, see docs/guides/decap/standalone-worker.md.
  */
-import { CatalogAssetsRepository } from 'laikacms/assets-catalog';
-import { runTask } from 'laikacms/compat';
-import { DecapCatalogProvider } from 'laikacms/catalog-decap';
-import { CatalogDocumentsRepository } from 'laikacms/documents-catalog';
-import { jsonSerializer } from 'laikacms/storage-serializers-json';
-import { markdownSerializer } from 'laikacms/storage-serializers-markdown';
-import { rawSerializer } from 'laikacms/storage-serializers-raw';
-import { yamlSerializer } from 'laikacms/storage-serializers-yaml';
+import { CatalogAssetsRepository } from 'contentia/assets-catalog';
+import { runTask } from 'contentia/compat';
+import { DecapCatalogProvider } from 'contentia/catalog-decap';
+import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
+import { jsonSerializer } from 'contentia/storage-serializers-json';
+import { markdownSerializer } from 'contentia/storage-serializers-markdown';
+import { rawSerializer } from 'contentia/storage-serializers-raw';
+import { yamlSerializer } from 'contentia/storage-serializers-yaml';
 
-import { laikaApi } from '@laikacms/server/api';
+import { contentiaApi } from '@contentia/server/api';
 import { DEFAULT_DEV_TOKEN } from '@laikacms/server/embedded';
-import { GithubStorageRepository } from '@laikacms/github/storage-gh';
+import { GithubStorageRepository } from '@contentia/github/storage-gh';
 
 import { decapConfig } from './decap-config.js';
 
@@ -96,7 +96,7 @@ const settings = new DecapCatalogProvider({ storage, configKey: 'config' });
 const documents = new CatalogDocumentsRepository(storage, settings);
 const assets = new CatalogAssetsRepository(storage, settings);
 
-const api = laikaApi({
+const api = contentiaApi({
   documents,
   storage,
   assets,

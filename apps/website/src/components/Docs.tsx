@@ -9,9 +9,9 @@ const LEAD =
 /* Exported for the mounting page's interactive slots (see the usage below). */
 export const INSTALL_COMMAND = 'pnpm add laikacms';
 export const STARTER_FILE = 'worker.ts';
-export const STARTER_CODE = `import { buildJsonApi } from "laikacms/storage-api";
-import { allowAll } from "laikacms/json-api";
-import { FileSystemStorageRepository } from "laikacms/storage-fs";
+export const STARTER_CODE = `import { buildJsonApi } from "contentia/storage-api";
+import { allowAll } from "contentia/json-api";
+import { FileSystemStorageRepository } from "contentia/storage-fs";
 
 const repo = new FileSystemStorageRepository({ basePath: "./content" });
 const api = buildJsonApi({ repo, authorize: allowAll });
@@ -19,12 +19,16 @@ const api = buildJsonApi({ repo, authorize: allowAll });
 export default { fetch: api.fetch };`;
 
 const LINKS = [
-  { title: 'Getting Started', blurb: 'Five minutes to your first content API', href: '/docs/guides/getting-started' },
-  { title: 'Architecture', blurb: 'How core, adapters and the gateway fit', href: '/docs/concepts/architecture' },
-  { title: 'API Reference', blurb: 'Every method on the JSON:API surface', href: '/docs/reference/json-api/' },
-  { title: 'Decap Integration', blurb: 'Wire up the git-gateway + editor UI', href: '/docs/guides/decap/' },
-  { title: 'Deployment', blurb: 'Node, Bun, Deno, Workers, the edge', href: '/docs/guides/deployment' },
-  { title: 'Imports', blurb: 'Every import and how to install it', href: '/docs/reference/imports' },
+  { title: 'Quickstart', blurb: 'Filesystem storage + the Decap admin on Node.js', href: '/docs/guides/quickstart-fs' },
+  { title: 'Guides', blurb: 'Workers, admin shell, auth, widgets, AI', href: '/docs/guides/' },
+  { title: 'The decap-cms fork', blurb: 'The admin UI and how it differs from upstream', href: '/docs/guides/fork' },
+  { title: 'Starters', blurb: 'Six templates behind npx laikacli create', href: '/docs/contributing/starters' },
+  { title: 'Contentia', blurb: 'The content API underneath', href: 'https://contentia.dev/docs/' },
+  {
+    title: 'API Reference',
+    blurb: 'Every method on the JSON:API surface',
+    href: 'https://contentia.dev/docs/reference/json-api/',
+  },
 ];
 
 /* Not mounted on any page today — the getting-started content is served by the

@@ -8,7 +8,7 @@ Deliberate cautions to avoid over-positioning Laika before adoption earns it.
   implementation + cloud" three-tier split is the open-core playbook (MongoDB, Elastic, Supabase),
   but it only earns its name once _someone other than us_ implements the spec. Until a second,
   independent implementer exists, do not brand a separate "Laika Spec" / "Laika Standard" — it
-  claims authority we haven't earned. Ship the open interface as part of `laikacms`; reserve a name
+  claims authority we haven't earned. Ship the open interface as part of `contentia`; reserve a name
   like "Laika Protocol" for the day a third party builds against it.
 - **The "open standard / not-another-proprietary-CMS" story is architect-bait.** Architects
   evaluate; they don't adopt. The people who actually pick Laika up — solo devs and small teams —
@@ -48,11 +48,11 @@ Deliberate cautions to avoid over-positioning Laika before adoption earns it.
 - [x] Editorial workflow
 - [x] SBOM — `pnpm gen-sbom` (see RELEASING.md), local/publish-time only, no GitHub Actions
       dependency
-- [x] Effect-based repository contracts + recoverable-warning pipeline — `LaikaTask` / `LaikaStream`
-      (Effect Channel-backed) carry data, recoverable warnings, progress events, and a terminal
-      value/done. Every storage / documents / assets repository interface returns them;
-      Promise-shaped escape hatches (`runPromise`, `runPromiseCollect`, `runPromiseResult`) keep
-      non-Effect consumers ergonomic. Every in-tree backend (R2, FS, WebDAV, Drizzle, JSON:API
+- [x] Effect-based repository contracts + recoverable-warning pipeline — `ContentiaTask` /
+      `ContentiaStream` (Effect Channel-backed) carry data, recoverable warnings, progress events,
+      and a terminal value/done. Every storage / documents / assets repository interface returns
+      them; Promise-shaped escape hatches (`runPromise`, `runPromiseCollect`, `runPromiseResult`)
+      keep non-Effect consumers ergonomic. Every in-tree backend (R2, FS, WebDAV, Drizzle, JSON:API
       proxy, catalog, obsidian) emits recoverable warnings on partial-success paths instead of
       bailing fatally; R2 readback fallbacks synthesize the resource + emit a warning rather than
       failing. Delegation between repositories forwards warnings via `runValueForwarding` /

@@ -10,11 +10,11 @@ status: accepted
 ## Context
 
 LaikaCMS is a headless CMS whose storage layer is modelled around `StorageRepository` — an abstract
-class whose read operations return `LaikaTask<T>` (a single-value async stream) and whose listing
-operations return `LaikaStream<Atom, Done>` (a multi-value async generator). Every implementation —
-Cloudflare R2, Node.js filesystem, libSQL/SQLite via Drizzle — conforms to the same interface. The
-on-wire format is JSON:API, served by `storage-api/server.ts`, which currently has no ETag or
-`If-Match` headers, no versioning field in `AtomBase`, and no concept of a document session.
+class whose read operations return `ContentiaTask<T>` (a single-value async stream) and whose
+listing operations return `ContentiaStream<Atom, Done>` (a multi-value async generator). Every
+implementation — Cloudflare R2, Node.js filesystem, libSQL/SQLite via Drizzle — conforms to the same
+interface. The on-wire format is JSON:API, served by `storage-api/server.ts`, which currently has no
+ETag or `If-Match` headers, no versioning field in `AtomBase`, and no concept of a document session.
 
 The editorial frontend is a lightly patched fork of Decap CMS. The `laika-backend.ts` adapter
 translates Decap's `Implementation` interface (originally designed for Git-backed single-editor
@@ -64,8 +64,9 @@ Under this model:
 **Cons relative to LaikaCMS's architecture**
 
 - **`StorageRepository` must be extended.** `AtomBase` has no version field. The sync server needs
-  either a dedicated persistence call (e.g. `persistYjsState(key, state): LaikaTask<void>`) or an
-  out-of-band store. Neither fits the current `StorageObjectUpdate` shape without a breaking change.
+  either a dedicated persistence call (e.g. `persistYjsState(key, state): ContentiaTask<void>`) or
+  an out-of-band store. Neither fits the current `StorageObjectUpdate` shape without a breaking
+  change.
 - **WebSocket infrastructure required on every deployment target.** Cloudflare Workers only support
   WebSockets via Durable Objects (a paid add-on); R2 alone cannot host a stateful WebSocket room.
   Node.js filesystem deployments need a WebSocket layer in front of the existing HTTP handler. This
@@ -73,10 +74,10 @@ Under this model:
   static/edge-deployable CMS.
 - **Binary CRDT state grows indefinitely** unless compacted (Yjs calls this "snapshotting"). A
   compaction strategy must be implemented and tested for each storage backend.
-- **`LaikaStream<Atom, Done>` does not compose well with continuous push.** The current
+- **`ContentiaStream<Atom, Done>` does not compose well with continuous push.** The current
   `StorageRepository` interface is pull-based (you ask for items and they stream to you). Real-time
   push requires a separate WebSocket/SSE channel that sits outside the existing
-  `LaikaTask`/`LaikaStream` model — meaning a new abstraction is needed in `laikacms/core`.
+  `ContentiaTask`/`ContentiaStream` model — meaning a new abstraction is needed in `contentia/core`.
 - **Decap is a large, legacy React codebase.** Replacing its rich-text widget with Tiptap+Yjs is
   non-trivial and might require maintaining a parallel Decap build for the transition period.
 
@@ -117,8 +118,8 @@ close. If the network drops and the lock expires, another editor may acquire it.
   no binary state to compact, no CRDT library to learn.
 - **Works on every current deployment target** — filesystem, R2, libSQL — without new
   infrastructure. Lock objects are just ordinary `StorageObject`s.
-- **Composable with `LaikaTask`/`LaikaStream`.** Lock operations map cleanly onto single-value
-  `LaikaTask` calls. No new core abstractions needed.
+- **Composable with `ContentiaTask`/`ContentiaStream`.** Lock operations map cleanly onto
+  single-value `ContentiaTask` calls. No new core abstractions needed.
 
 **Cons**
 
@@ -217,7 +218,7 @@ schema change later:
   multi-editor team), the **lowest-complexity path is pessimistic locking (Option 2)**. It requires
   no new core abstractions, no new infrastructure on any current deployment target, and can be added
   as an optional capability layer on top of the existing `StorageRepository` interface without
-  touching `LaikaTask` or `LaikaStream`.
+  touching `ContentiaTask` or `ContentiaStream`.
 - For the **long-term v2.0+ horizon**, CRDTs via Yjs are the best fit for rich-text editing: the
   Tiptap+Yjs ecosystem is mature, the Decap-to-Tiptap migration is already directionally desired,
   and the offline-first / no-conflict semantics are superior to locking for distributed editorial

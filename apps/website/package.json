@@ -18,7 +18,7 @@
     "@astrojs/check": "catalog:astro",
     "@astrojs/mdx": "catalog:astro",
     "@astrojs/react": "catalog:astro",
-    "@laikacms/astro": "workspace:*",
+    "@contentia/astro": "^7.0.0",
     "@tailwindcss/vite": "catalog:default",
     "@types/mdx": "catalog:types",
     "@types/react": "catalog:types",

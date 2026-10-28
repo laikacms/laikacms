@@ -1,6 +1,6 @@
 {
   "private": true,
-  "description": "Laika CMS workspace root.",
+  "description": "Laika CMS workspace root: the opinionated Decap CMS distribution on top of Contentia.",
   "license": "MIT",
   "repository": "https://github.com/laikacms/laikacms",
   "scripts": {

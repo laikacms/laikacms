@@ -17,7 +17,7 @@
  * loaded, so a draft never reaches the built site. Their frontmatter has a
  * fixed shape, so it gets a real schema rather than an inferred one.
  */
-import { documentsLoader, objectsLoader } from '@laikacms/astro/loader';
+import { documentsLoader, objectsLoader } from '@contentia/astro/loader';
 import { defineCollection, z } from 'astro:content';
 
 const dir = 'content';

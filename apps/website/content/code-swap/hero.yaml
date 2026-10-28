@@ -16,7 +16,7 @@ repositories:
   - id: gh
     label: GitHub
     cls: GitHubStorageRepository
-    path: '@laikacms/github/storage-gh'
+    path: '@contentia/github/storage-gh'
     ctor: 'new GitHubStorageRepository({ app, repo: "acme/content" })'
   - id: sql
     label: SQL (Drizzle)
