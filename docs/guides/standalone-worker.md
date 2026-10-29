@@ -36,11 +36,11 @@ Swap
 [`R2StorageRepository`](https://contentia.dev/reference/api/contentia/storage/r2/classes/R2StorageRepository)
 for any other `StorageRepository` implementation to change where content lives:
 
-| Subpath                     | Class                                                                                                                              | Where                           |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Subpath                     | Class                                                                                                                         | Where                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | `contentia/storage-fs`      | [`FileSystemStorageRepository`](https://contentia.dev/reference/api/contentia/storage/fs/classes/FileSystemStorageRepository) | Node.js local disk              |
-| `contentia/storage-r2`      | `R2StorageRepository`                                                                                                              | Cloudflare R2                   |
-| `contentia/storage-s3`      | S3 shim → `R2StorageRepository`                                                                                                    | AWS S3 / MinIO / B2 / DO Spaces |
+| `contentia/storage-r2`      | `R2StorageRepository`                                                                                                         | Cloudflare R2                   |
+| `contentia/storage-s3`      | S3 shim → `R2StorageRepository`                                                                                               | AWS S3 / MinIO / B2 / DO Spaces |
 | `contentia/storage-drizzle` | [`DrizzleStorageRepository`](https://contentia.dev/reference/api/contentia/storage/drizzle/classes/DrizzleStorageRepository)  | Any SQL DB via Drizzle ORM      |
 | `contentia/storage-webdav`  | [`WebDavStorageRepository`](https://contentia.dev/reference/api/contentia/storage/webdav/classes/WebDavStorageRepository)     | Any RFC 4918 WebDAV server      |
 

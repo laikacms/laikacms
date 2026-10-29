@@ -484,5 +484,4 @@ docker run -p 3000:3000 -v $(pwd)/content:/app/content laika-api
 - [Architecture](https://contentia.dev/concepts/architecture) — understand the layered design
 - [Decap Integration](./) — OAuth2, widgets, media library
 - [API Reference](https://contentia.dev/reference/json-api/) — full JSON:API endpoint reference
-- [Repositories](https://contentia.dev/concepts/repositories) — swap to R2, S3, or other
-  backends
+- [Repositories](https://contentia.dev/concepts/repositories) — swap to R2, S3, or other backends

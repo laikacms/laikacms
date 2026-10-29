@@ -79,8 +79,8 @@ authorize: ctx => ctx.operation === 'read',
 ### Role-based authorization
 
 Because authorization is entirely in your hands, "scopes" and "roles" are just identity fields you
-attach to the [`User`](https://contentia.dev/reference/api/server/api/interfaces/User) and
-check in `authorize`. Augment the `User` interface with whatever your policy needs:
+attach to the [`User`](https://contentia.dev/reference/api/server/api/interfaces/User) and check in
+`authorize`. Augment the `User` interface with whatever your policy needs:
 
 ```ts
 declare module '@contentia/server/api' {
@@ -153,10 +153,10 @@ const api = contentiaApi({
 
 `createScopePolicy` accepts an optional `options` object:
 
-| Option                                                                                               | Type                                          | Description                                                                            |
-| ---------------------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Option                                                                                          | Type                                          | Description                                                                            |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [`requiredScopeFor`](https://contentia.dev/reference/api/server/api/functions/requiredScopeFor) | `(ctx: AuthorizeContext) => Scope \| null`    | Override the request → required-scope mapping. Return `null` to allow unconditionally. |
-| `scopesOf`                                                                                           | `(ctx: AuthorizeContext) => readonly Scope[]` | How to read the principal's granted scopes. Defaults to `ctx.user.scopes ?? []`.       |
+| `scopesOf`                                                                                      | `(ctx: AuthorizeContext) => readonly Scope[]` | How to read the principal's granted scopes. Defaults to `ctx.user.scopes ?? []`.       |
 
 `hasScope(granted, required)` from `contentia/auth` resolves wildcards: `admin`/`*` satisfies
 anything, and `resource:*` satisfies any `resource:action` on that resource. Use it directly if you
@@ -174,12 +174,12 @@ authorize: ctx => {
 ### PAT bearer verification with `resolveBearer`
 
 When you issue Personal Access Tokens (PATs) as well as session tokens, use
-[`resolveBearer`](https://contentia.dev/reference/api/contentia/auth/functions/resolveBearer)
-from `contentia/auth` as the single seam in `authenticateAccessToken`. It detects a `lk_pat_…`
-prefix, looks up the PAT record by hash, checks revocation/expiry, and falls back to your session
-verifier for all other bearers — returning a unified
-[`AuthContext`](https://contentia.dev/reference/api/contentia/auth/interfaces/AuthContext) with
-the principal and their granted scopes:
+[`resolveBearer`](https://contentia.dev/reference/api/contentia/auth/functions/resolveBearer) from
+`contentia/auth` as the single seam in `authenticateAccessToken`. It detects a `lk_pat_…` prefix,
+looks up the PAT record by hash, checks revocation/expiry, and falls back to your session verifier
+for all other bearers — returning a unified
+[`AuthContext`](https://contentia.dev/reference/api/contentia/auth/interfaces/AuthContext) with the
+principal and their granted scopes:
 
 ```ts
 import { resolveBearer } from 'contentia/auth';
@@ -206,8 +206,8 @@ bad input — throw or return the error from `authenticateAccessToken` yourself.
 ## SSR auth guard with `authenticateRequest`
 
 `contentiaApi(...)` returns a
-[`ContentiaApi`](https://contentia.dev/reference/api/server/api/interfaces/ContentiaApi) object
-with two methods:
+[`ContentiaApi`](https://contentia.dev/reference/api/server/api/interfaces/ContentiaApi) object with
+two methods:
 
 ```ts
 interface ContentiaApi {
@@ -241,8 +241,8 @@ boundary (Next.js App Router, TanStack Start, Hono middleware, etc.).
 
 Pass any `logger` compatible with the `Console` interface (`error`, `warn`, `info`, `debug`) to
 receive structured diagnostic output from
-[`contentiaApi`](https://contentia.dev/reference/api/server/api/functions/contentiaApi). The
-option is optional — if omitted, no output is produced.
+[`contentiaApi`](https://contentia.dev/reference/api/server/api/functions/contentiaApi). The option
+is optional — if omitted, no output is produced.
 
 ```ts
 const api = contentiaApi({
@@ -406,8 +406,8 @@ Use this same `decapConfig` when building the admin shell (see
 See
 [`packages/server/src/oauth2/README.md`](https://github.com/laikacms/laikacms/blob/develop/packages/server/src/oauth2/README.md)
 for the full
-[`OAuthConfig`](https://contentia.dev/reference/api/server/oauth2/interfaces/OAuthConfig)
-option reference.
+[`OAuthConfig`](https://contentia.dev/reference/api/server/oauth2/interfaces/OAuthConfig) option
+reference.
 
 ---
 
