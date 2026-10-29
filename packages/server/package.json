@@ -78,8 +78,8 @@
     "prepack": "node ../../scripts/check-no-pnpm-catalog-deps.mjs"
   },
   "dependencies": {
-    "@contentia/server": "^7.0.0",
-    "contentia": "^7.0.0",
+    "@contentia/server": "^0.0.1-alpha.1",
+    "contentia": "^0.0.1-alpha.1",
     "effect": "catalog:default"
   },
   "peerDependencies": {
