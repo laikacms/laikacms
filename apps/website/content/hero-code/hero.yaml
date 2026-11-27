@@ -1,0 +1,47 @@
+# The hero's code panel: what a Laika CMS app is made of, one file per tab. The snippets are
+# trimmed from starters/starter-astro-blog; keep them in step with what the wizard generates.
+tabs:
+  - id: create
+    label: Create
+    file: terminal
+    code: |
+      # Scaffold a site. The wizard asks which backends, widgets and
+      # locales the editor needs and writes src/cms.ts from your answers.
+      npx laikacli create
+
+      # Typed TypeScript for the collections in your Decap config.
+      npx laikacli generate
+  - id: cms
+    label: src/cms.ts
+    file: src/cms.ts
+    code: |
+      import { CMS, init } from '@laikacms/decap-cms/laika-app/bare';
+      import en from '@laikacms/decap-cms/locales/en';
+      import DecapCmsWidgetString from '@laikacms/decap-cms/widgets/string';
+      import { createContentiaBackend } from '@contentia/decap';
+
+      CMS.registerLocale('en', en);
+      // Entries are saved through Contentia, to whichever backend
+      // your server hands it.
+      CMS.registerBackend('contentia', createContentiaBackend());
+      CMS.registerWidget(DecapCmsWidgetString.Widget());
+
+      export { CMS, init };
+  - id: config
+    label: config.yml
+    file: content/config.yml
+    code: |
+      backend:
+        name: contentia
+        base_url: /__contentia
+      media_folder: public/uploads
+      collections:
+        - name: posts
+          label: Blog Posts
+          folder: posts
+          format: json
+          create: true
+          fields:
+            - { label: Title, name: title, widget: string }
+            - { label: Date, name: date, widget: datetime }
+            - { label: Body, name: body, widget: markdown }

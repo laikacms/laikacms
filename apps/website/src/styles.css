@@ -53,12 +53,10 @@
   --breakpoint-mini: 560px;
 
   /* custom animations — Tailwind v4 generates animate-* utilities */
-  --animate-marquee: marquee 38s linear infinite;
   --animate-orbit-out: orbit 60s linear infinite;
   --animate-orbit-out-reverse: orbit 60s linear infinite reverse;
   --animate-orbit-in: orbit 42s linear infinite reverse;
   --animate-orbit-in-reverse: orbit 42s linear infinite;
-  --animate-swapflash: swapflash 0.6s ease-out;
 }
 
 /* `dark:` follows the `.dark` class on <html>, not the OS: the class is set by
@@ -108,18 +106,8 @@
   --color-tk-fn: #82b4ff;
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
 @keyframes orbit {
   to { transform: rotate(360deg); }
-}
-
-@keyframes swapflash {
-  0% { background: color-mix(in oklab, var(--color-indigo), transparent 55%); }
-  100% { background: color-mix(in oklab, var(--color-indigo), transparent 84%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -181,12 +169,6 @@
   -webkit-mask: url(/assets/laika-dog.svg) center / contain no-repeat;
   mask: url(/assets/laika-dog.svg) center / contain no-repeat;
   background: currentColor;
-}
-
-/* marquee edge mask — gradient with stops at 7% and 93% */
-.marquee-mask {
-  -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
 
 /* ─── MDX bodies ──────────────────────────────────────────────────────────── */

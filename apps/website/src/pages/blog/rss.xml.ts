@@ -30,7 +30,7 @@ ${post.data.tags.map(tag => `      <category>${escapeXml(tag)}</category>`).join
   <channel>
     <title>Laika blog</title>
     <link>${link('/blog')}</link>
-    <description>Release notes, design decisions and guides for the Laika content API.</description>
+    <description>Release notes, design decisions and guides for Laika CMS.</description>
     <language>en</language>
     <atom:link href="${link('/blog/rss.xml')}" rel="self" type="application/rss+xml" />
 ${items.join('\n')}

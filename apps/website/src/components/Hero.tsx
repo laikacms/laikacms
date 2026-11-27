@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { BackendIcon } from './BackendIcon';
-import { CATALOGUE_SERIALIZERS, LAIKA_GROUPS } from './Backends';
 import { IconArrow, IconGitHub, IconGlobe } from './icons';
 
 const BTN_PRIMARY =
@@ -9,10 +7,6 @@ const BTN_PRIMARY =
 
 const BTN_GHOST =
   'font-body font-medium text-[15.5px] rounded-[10px] py-[13px] px-[22px] inline-flex items-center gap-[9px] cursor-pointer whitespace-nowrap bg-surface text-ink border border-hairline-2 transition-[background,color,border-color,transform,box-shadow] duration-150 hover:border-ink-3 hover:bg-surface-2 active:translate-y-px';
-
-/* The marquee is decorative: every backend twice so the loop is seamless. */
-const marquee = [...LAIKA_GROUPS.flatMap(g => g.items), ...CATALOGUE_SERIALIZERS.items];
-const loop = [...marquee, ...marquee];
 
 interface HeroCta {
   label: string;
@@ -90,22 +84,6 @@ export function Hero({
             aria-hidden="true"
           />
           {panel}
-        </div>
-      </div>
-
-      <div className="site-container">
-        <div className="mt-[60px] overflow-hidden marquee-mask" aria-hidden="true">
-          <div className="flex gap-3.5 w-max animate-marquee motion-reduce:animate-none [&:hover]:[animation-play-state:paused]">
-            {loop.map((b, i) => (
-              <span
-                key={`${b.name}-${i}`}
-                className="w-[50px] h-[50px] rounded-[13px] grid place-items-center bg-surface border border-hairline-2 shadow-[0_4px_14px_-10px_rgba(31,38,95,0.4)] flex-none"
-                title={b.name}
-              >
-                <BackendIcon icon={b.icon} size={26} />
-              </span>
-            ))}
-          </div>
         </div>
       </div>
     </section>

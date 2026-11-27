@@ -23,11 +23,8 @@ import { defineCollection, z } from 'astro:content';
 const dir = 'content';
 
 export const collections = {
-  backends: defineCollection({
-    loader: objectsLoader({ dir, defaultExtension: 'yaml', select: { folder: 'backends' }, z }),
-  }),
-  codeSwap: defineCollection({
-    loader: objectsLoader({ dir, defaultExtension: 'yaml', select: { folder: 'code-swap' }, z }),
+  heroCode: defineCollection({
+    loader: objectsLoader({ dir, defaultExtension: 'yaml', select: { folder: 'hero-code' }, z }),
   }),
   compare: defineCollection({
     loader: objectsLoader({ dir, defaultExtension: 'yaml', select: { folder: 'compare' }, z }),

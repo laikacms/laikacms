@@ -1,9 +1,9 @@
 ---
 layout: ../layouts/Base.astro
-title: 'Laika CMS: one content API, any backend'
+title: 'Laika CMS: Decap CMS on any backend'
 ---
 
-import { codeSwap, compare } from '../data/laika';
+import { compare, heroCode } from '../data/laika';
 
 import { CodePanel } from '../components/CodePanel';
 import { Compare } from '../components/Compare';
@@ -16,31 +16,33 @@ import { PledgePromise } from '../components/PledgePromise';
 import { PromiseGrid } from '../components/PromiseGrid';
 
 {/* The sections are React components. Their copy lives here as props and MDX
-    children, except the two data-heavy blocks — the hero's repository-swap demo
-    and the comparison table — which are content files under `content/` served
-    through Laika's own store as content collections, same as the backend catalogue.
-    The one island — `<CodePanel client:load>` — sits here because a client
-    directive only works in an `.astro`/`.mdx` file. */}
+    children, except the two data-heavy blocks — the hero's code panel and the
+    comparison table — which are content files under `content/` served through
+    Contentia as content collections. The one island — `<CodePanel client:load>` —
+    sits here because a client directive only works in an `.astro`/`.mdx` file.
+    The backends themselves are Contentia's: link to contentia.dev/adapters, don't
+    list them here. */}
 
 <Hero
-  headline="One content API."
-  headlineAccent="Any backend."
-  primaryCta={{ label: 'Get started', href: '/docs/guides/getting-started' }}
+  headline="Decap CMS,"
+  headlineAccent="on any backend."
+  primaryCta={{ label: 'Get started', href: '/docs/guides/quickstart-fs' }}
   secondaryCta={{ label: 'View source', href: 'https://github.com/laikacms/laikacms' }}
   runtimesLabel="runs in"
-  runtimes={['Node', 'Bun', 'Deno', 'Cloudflare Workers', 'Browser']}
+  runtimes={['Node', 'Cloudflare Workers', 'Browser']}
 >
-  Laika is a content API. Define your content once and serve it as a JSON:API to your editors, sites
-  and apps. It runs on your own infrastructure, on top of the filesystem, a database, a Git
-  repository or a content service you already use. More than 40 backends are supported.
+  Laika CMS is a Decap CMS distribution. Your editors get the Decap admin, and every save goes
+  through [Contentia](https://contentia.dev/), so your content can live in a folder, a Git
+  repository, a database or [any other backend Contentia supports](https://contentia.dev/adapters/).
 
-  <CodePanel client:load slot="panel" {...codeSwap} />
+  <CodePanel client:load slot="panel" {...heroCode} />
 </Hero>
 
 <Features heading="Open source, on your own infrastructure.">
-  Laika puts an API in front of your content. The storage behind it is a configuration choice, so
-  you can switch backends without rewriting your application. Everything is MIT licensed and
-  self-hosted.
+  Laika is the editor and everything that puts it on your site: the Decap admin, a server to host it,
+  an AI assistant and starters for your framework. Storage is Contentia's job, so changing where the
+  content lives is a configuration change, and the editor stays the same. Everything is MIT
+  licensed and self-hosted.
 
   <PillarGrid>
     <Pillar icon="scales" title="MIT licensed" badge="MIT">
@@ -48,44 +50,45 @@ import { PromiseGrid } from '../components/PromiseGrid';
       GitHub.
     </Pillar>
 
-    <Pillar icon="layers" title="Headless">
-      Your content lives behind an API, separate from any theme. Render it with React, Vue, Astro, a
-      static site generator or a mobile app, all from the same source.
+    <Pillar icon="decap" title="The Decap editor">
+      Decap CMS is a React admin with an editorial workflow, previews and a media library. Laika ships
+      it as the `@laikacms/decap-cms` distribution, and upstream Decap works as well.
     </Pillar>
 
-    <Pillar icon="swap" title="40+ backends">
-      Store your content on the filesystem, object storage, a Git repository, any SQL database,
-      MongoDB, Notion, Neo4j or IPFS. Switching backends is a one-line change.
+    <Pillar icon="swap" title="Any backend, through Contentia">
+      Decap saves through Contentia, so entries can sit in a folder, a Git repository, a SQL database
+      or a service like Notion or Sanity. [See every backend](https://contentia.dev/adapters/) on
+      contentia.dev.
     </Pillar>
 
-    <Pillar icon="spark" title="One API for everything">
-      Your editors, your site build and your apps use the same endpoints. There is no separate
-      delivery API to keep in sync.
+    <Pillar icon="spark" title="AI assistant">
+      A chat assistant inside the editor. `@laikacms/server/ai` streams the model through the Vercel AI
+      SDK, with the provider you choose, and stores conversations where you tell it to.
     </Pillar>
 
-    <Pillar icon="globe" title="Any JavaScript runtime">
-      The API returns a standard fetch handler, so the same code runs on Node, Bun, Deno, Cloudflare
-      Workers and in the browser.
+    <Pillar icon="cube" title="Starters">
+      `npx laikacli create` scaffolds a site and writes its `src/cms.ts` from the backends, widgets and
+      locales you pick. Six starters show Laika in Astro, Hono, Cloudflare Workers, Vite with React,
+      on GitHub storage and entirely in the browser.
     </Pillar>
 
-    <Pillar icon="cube" title="API-first">
-      A JSON:API over your content. Connect Decap CMS to it, or build your own front end on the same
-      endpoints.
+    <Pillar icon="book" title="Typed config">
+      `laika generate` turns your Decap config into a typed TypeScript module. Add `--watch` to keep it
+      in step while you edit the config.
     </Pillar>
 
-    <Pillar icon="book" title="Pluggable serializers">
-      Store content as JSON, YAML, Markdown with frontmatter or raw bytes. You choose the format on
-      disk.
+    <Pillar icon="globe" title="Runs where your site runs">
+      A Node server with filesystem storage in one call (`createEmbeddedLaika`), a Cloudflare Worker,
+      or no server at all: the browser-only starter keeps content in the browser's own file system.
     </Pillar>
 
-    <Pillar icon="decap" title="Works with Decap">
-      A git-gateway-compatible HTTP handler with OAuth2 and PKCE built in. Connect Decap CMS to Laika
-      directly, or run the gateway yourself. All MIT.
+    <Pillar icon="layers" title="Local editing">
+      During `vite dev`, Decap edits the files on your machine. In production the same config talks to
+      your real backend, without switching anything by hand.
     </Pillar>
 
     <Pillar icon="plug" title="Developed in the open">
-      Developed on GitHub with changesets and public issues. Contributions and new adapters are
-      welcome.
+      Developed on GitHub with changesets and public issues. Contributions are welcome.
     </Pillar>
   </PillarGrid>
 </Features>

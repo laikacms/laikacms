@@ -25,7 +25,7 @@ interface Props {
 const { title, description, article } = Astro.props.frontmatter;
 
 const DESCRIPTION = description
-  ?? 'Modular, runtime-agnostic, open-source CMS. One content interface across 40+ swappable storage backends. MIT-licensed and self-hostable.';
+  ?? 'Laika CMS is the Decap CMS distribution built on Contentia: the Decap editor, saving to any backend Contentia supports. MIT-licensed and self-hosted.';
 
 /* Canonical and og:url follow the page being rendered; everything else in the
    head is the same on every page. */
@@ -50,7 +50,7 @@ const NAV = {
 
 const FOOTER = {
   tagline:
-    'An MIT-licensed content API for any backend. Self-hosted by default.',
+    'The Decap CMS distribution built on Contentia. MIT-licensed, self-hosted by default.',
   legal: 'MIT · © 2026 Laika contributors',
   columns: [
     {
@@ -93,9 +93,9 @@ const STRUCTURED_DATA = {
       '@type': 'SoftwareApplication',
       name: 'Laika',
       applicationCategory: 'DeveloperApplication',
-      operatingSystem: 'Node, Bun, Deno, Cloudflare Workers, Browser',
+      operatingSystem: 'Node, Cloudflare Workers, Browser',
       description:
-        'Modular, runtime-agnostic, open-source CMS. One content interface across 40+ swappable storage backends.',
+        'The Decap CMS distribution built on Contentia, saving to any backend Contentia supports.',
       url: 'https://laikacms.com/',
       license: 'https://opensource.org/licenses/MIT',
       softwareHelp: 'https://laikacms.com/docs/',
@@ -137,7 +137,7 @@ const STRUCTURED_DATA = {
     <meta
       name="description"
       content={description
-      ?? 'Laika is a modular, runtime-agnostic, open-source CMS. One content interface across 40+ swappable storage backends. MIT-licensed and self-hostable.'}
+      ?? DESCRIPTION}
     />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content="index, follow" />
@@ -163,7 +163,7 @@ const STRUCTURED_DATA = {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Laika: one content API, 40+ swappable backends." />
+    <meta property="og:image:alt" content="Laika CMS" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X card -->
@@ -171,7 +171,7 @@ const STRUCTURED_DATA = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={DESCRIPTION} />
     <meta name="twitter:image" content="https://laikacms.com/assets/og-image.png" />
-    <meta name="twitter:image:alt" content="Laika: one content API, 40+ swappable backends." />
+    <meta name="twitter:image:alt" content="Laika CMS" />
 
     <link rel="alternate" type="application/rss+xml" title="Laika blog" href="/blog/rss.xml" />
     <link rel="icon" href="/assets/laika-icon.png" />
