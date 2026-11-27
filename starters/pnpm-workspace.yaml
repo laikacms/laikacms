@@ -30,9 +30,3 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@esbuild/openharmony-arm64@0.28.2'
-  # Contentia 0.1.0-alpha.2, published 2026-11-19T15:45Z. Safe to remove after 2026-11-21.
-  - '@contentia/astro@0.1.0-alpha.2'
-  - '@contentia/decap@0.1.0-alpha.2'
-  - '@contentia/vite-plugin@0.1.0-alpha.2'
-  - '@laikacms/server@6.0.0'
-  - contentia@0.1.0-alpha.2

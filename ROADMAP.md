@@ -26,17 +26,10 @@ Deliberate cautions to avoid over-positioning Laika before adoption earns it.
 
 - [ ] More Decap CMS widgets
 - [ ] Real-time collaboration
-- [ ] GraphQL API option _(under consideration — see
-      [ADR-002](docs/contributing/decisions/ADR-002-graphql-api-option.md))_
-- [ ] Capability sharing - bubble capabilities up through the chain of repositories; propagate
-      capabilities via documents-api, storage-api, and assets-api to be read via proxy packages.
-      _Note: Not currently necessary since Decap doesn't support paging, so everything is downloaded
-      locally and capabilities like search can be done client-side. However, this is vital for
-      supporting bigger datasets in the future._
-- [ ] White paper for the open Laika interface — defer the "Spec" / "Standard" / "Protocol" name
-      until a second, independent implementer exists (see Positioning caveats)
-- [ ] Laika creates a homogeneous, backend-agnostic RAG architecture
-- [ ] Bundle skills using vercel's skills package. Skills identify how one could use laika cli to
+
+The content API has its own roadmap (GraphQL, capability sharing, the open-interface white paper,
+RAG, agent skills): see
+[Contentia](https://github.com/contentia-dev/contentia/blob/develop/ROADMAP.md).
 
 ## Completed
 

@@ -6,9 +6,8 @@ const contentiaDocs = 'https://contentia.dev/';
 export default defineConfig({
   title: 'Laika CMS',
   description: 'The Decap CMS distribution built on the Contentia content API.',
-  // Served at laikacms.com/docs/ alongside the marketing site (see the
-  // laika-cloud repo, ADR-0028). `pnpm build:site` at the workspace root
-  // assembles apps/website/dist + this dist into one Cloudflare Pages deploy.
+  // Served at laikacms.com/docs/ alongside the marketing site: the deploy-site workflow builds
+  // apps/website and this site and publishes them as one GitHub Pages deploy.
   base: '/docs/',
   cleanUrls: true,
   metaChunk: true,
