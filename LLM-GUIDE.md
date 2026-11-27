@@ -13,12 +13,12 @@ Astro integrations) read Contentia's guide:
 
 ## 1. The two-minute mental model
 
-Laika CMS is **three packages from three repositories**:
+Laika CMS is **three layers from three repositories**:
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
 │  Admin UI      @laikacms/decap-cms          (the Decap fork)  │
-│  ─ registers createLaikaBackend() → talks JSON:API to…        │
+│  ─ registers createContentiaBackend() → talks JSON:API to…    │
 ├───────────────────────────────────────────────────────────────┤
 │  Laika glue    @laikacms/server             (this repo)       │
 │  ─ embedded: createEmbeddedLaika() — FS storage + config seed │
@@ -28,12 +28,13 @@ Laika CMS is **three packages from three repositories**:
 │  ─ contentiaApi() over Storage/Documents/Assets repositories  │
 │  ─ storage backends: fs, r2, s3, webdav, drizzle, github, …   │
 │  ─ contentiaOauth2(), Vite plugin, Astro integration          │
+│  ─ @contentia/decap: the Decap backend the admin registers    │
 └───────────────────────────────────────────────────────────────┘
 ```
 
 Pick a storage backend from Contentia, expose it through `contentiaApi(...)` (or let
 `createEmbeddedLaika()` do that for the filesystem), serve the Decap admin bundle, and point its
-`laika` backend at the API.
+`contentia` backend (`@contentia/decap`) at the API.
 
 ## 2. Three ways to start
 
@@ -58,7 +59,7 @@ const laika = createEmbeddedLaika({
   basePath: '/api/decap',
   auth: { mode: 'dev' }, // `mode: 'token'` + `authenticate` in production
   decapConfig: {
-    backend: { name: 'laika', api_root: '/api/decap' },
+    backend: { name: 'contentia', api_root: '/api/decap' },
     media_folder: 'public/uploads',
     public_folder: '/uploads',
     collections: [/* Decap collections */],
@@ -74,8 +75,8 @@ Full walkthrough, including building and serving the admin bundle:
 
 ### c) Bring your own storage (edge runtimes, other backends)
 
-Wire `contentiaApi(...)` from `@contentia/server/api` over any Contentia storage repository and
-register `createLaikaBackend()` in the admin. See
+Wire `contentiaApi(...)` from `contentia/server/api` over any Contentia storage repository and
+register `createContentiaBackend()` in the admin. See
 [`docs/guides/standalone-worker.md`](./docs/guides/standalone-worker.md) and
 [`docs/guides/admin-shell.md`](./docs/guides/admin-shell.md).
 
@@ -85,17 +86,17 @@ Every starter boots the **bare** app (`@laikacms/decap-cms/laika-app/bare`) and 
 `src/cms.ts` lists:
 
 ```ts
-import createLaikaBackend from '@laikacms/decap-cms/backends/laika';
+import { createContentiaBackend } from '@contentia/decap';
 import { CMS, init } from '@laikacms/decap-cms/laika-app/bare';
 import DecapCmsWidgetString from '@laikacms/decap-cms/widgets/string';
 
-CMS.registerBackend('laika', createLaikaBackend());
-CMS.registerWidget(DecapCmsWidgetString);
-init({ config: { backend: { name: 'laika', api_root: '/api/decap' }, collections: [] } });
+CMS.registerBackend('contentia', createContentiaBackend());
+CMS.registerWidget(DecapCmsWidgetString.Widget());
+init({ config: { backend: { name: 'contentia', api_root: '/api/decap' }, collections: [] } });
 ```
 
-The backend id is `'laika'` and the matching server option is `backend: { name: 'laika', api_root }`
-in the Decap config. The fork's own docs:
+The backend comes from `@contentia/decap`, registered under the id `'contentia'`; the matching Decap
+config block is `backend: { name: 'contentia', api_root }`. The fork's own docs:
 [laikacms/decap-cms](https://github.com/laikacms/decap-cms#readme).
 
 ## 4. Auth
@@ -103,7 +104,7 @@ in the Decap config. The fork's own docs:
 - **Dev**: `auth: { mode: 'dev' }` accepts the shared bearer `DEFAULT_DEV_TOKEN`
   (`dev-local-laika-token`). Never ship it.
 - **Production**: `auth: { mode: 'token', authenticate }` with your own session lookup, or mount
-  Contentia's `contentiaOauth2(...)` (`@contentia/server/oauth2`) for PKCE login with passkeys, TOTP
+  Contentia's `contentiaOauth2(...)` (`contentia/server/oauth2`) for PKCE login with passkeys, TOTP
   and email. See [`docs/guides/auth.md`](./docs/guides/auth.md).
 
 ## 5. AI assistant

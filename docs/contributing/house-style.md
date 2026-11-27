@@ -41,8 +41,9 @@ whose [Architecture](https://contentia.dev/concepts/architecture) page describes
 ## Effect-based repositories
 
 Repository methods return `ContentiaTask<T>` (single result) or `ContentiaStream<T, D>` (multiple
-results with a typed done value) — both Effect-based. Consume them via the `contentia/compat`
-helpers (`runTask`, `collectStream`) rather than importing Effect directly in calling code.
+results with a typed done value) — both Effect-based. Consume them without importing Effect in
+calling code: `await` a task (or `task.run({ onProgress })`), and iterate a stream with `for await`
+or load it whole with `stream.collect()`.
 
 When a higher-level repository delegates to a lower-level one, use the **forwarding** drainers
 (`ContentiaTask.runValueForwarding`, `ContentiaStream.runCollectForwarding`) so recoverable warnings

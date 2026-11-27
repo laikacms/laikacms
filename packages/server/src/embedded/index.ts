@@ -1,20 +1,19 @@
 /**
  * Node.js-only helper that wires a complete Decap CMS backend from a single
  * options object. Not compatible with edge runtimes — use `contentiaApi` directly
- * from `@contentia/server/api` for Cloudflare Workers / Deno Deploy.
+ * from `contentia/server/api` for Cloudflare Workers / Deno Deploy.
  */
-import { CatalogAssetsRepository } from 'contentia/assets-catalog';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
 import { DecapCatalogProvider } from 'contentia/catalog-decap';
-import { runTask } from 'contentia/compat';
-import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
-import { FileSystemStorageRepository } from 'contentia/storage-fs';
-import { jsonSerializer } from 'contentia/storage-serializers-json';
-import { markdownSerializer } from 'contentia/storage-serializers-markdown';
-import { rawSerializer } from 'contentia/storage-serializers-raw';
-import { yamlSerializer } from 'contentia/storage-serializers-yaml';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
+import { jsonSerializer } from 'contentia/serializers/json';
+import { markdownSerializer } from 'contentia/serializers/markdown';
+import { rawSerializer } from 'contentia/serializers/raw';
+import { yamlSerializer } from 'contentia/serializers/yaml';
+import { FileSystemStorageRepository } from 'contentia/storage/fs';
 
-import { contentiaApi } from '@contentia/server/api';
-import type { ContentiaApi, User } from '@contentia/server/api';
+import { contentiaApi } from 'contentia/server/api';
+import type { ContentiaApi, User } from 'contentia/server/api';
 
 export { ContentiaApi };
 
@@ -136,17 +135,15 @@ export function createEmbeddedLaika(options: EmbeddedLaikaOptions): EmbeddedLaik
   // to ensureReady() and fetch() await the same settled promise.
   const readyPromise: Promise<void> = (async () => {
     try {
-      await runTask(storage.getObject('config.yml'));
+      await storage.getObject('config.yml');
     } catch {
       try {
-        await runTask(
-          storage.createOrUpdateObject({
-            key: 'config.yml',
-            type: 'object',
-            content: decapConfig,
-            metadata: { extension: 'yml' },
-          }),
-        );
+        await storage.createOrUpdateObject({
+          key: 'config.yml',
+          type: 'object',
+          content: decapConfig,
+          metadata: { extension: 'yml' },
+        });
       } catch (err) {
         console.error('[createEmbeddedLaika] failed to seed config.yml:', err);
       }

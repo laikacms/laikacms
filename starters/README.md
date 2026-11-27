@@ -53,7 +53,7 @@ Note: `pnpm clean` at the repo root removes `node_modules` everywhere, including
 ## Why not the (monorepo) workspace?
 
 A starter has to install for someone who cloned _just that folder_, so its `package.json` references
-**published** versions as caret ranges (`"contentia": "^0.0.1-alpha.1"`, `"@laikacms/server": "^6.0.0"`) — never `workspace:`,
+**published** versions as caret ranges (`"contentia": "^0.1.0-alpha.2"`, `"@laikacms/server": "^6.0.0"`) — never `workspace:`,
 `catalog:`, `link:`, or `file:` protocols, which only resolve inside this repo.
 
 Those ranges are kept current automatically: the root `version` script runs

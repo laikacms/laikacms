@@ -6,7 +6,7 @@ import type { CmsSelection } from './types.js';
 
 const selection = (overrides: Partial<CmsSelection>): CmsSelection => ({
   adapter: 'decap',
-  backends: ['laika'],
+  backends: ['contentia'],
   widgets: [],
   codecs: [],
   locales: [],
@@ -35,8 +35,11 @@ describe('decapAdapter.generateModule', () => {
     expect(source).toContain(`import { CMS, init } from '@laikacms/decap-cms/laika-app/bare';`);
     expect(source).toContain(`import en from '@laikacms/decap-cms/locales/en';`);
     expect(source).toContain(`CMS.registerLocale('en', en);`);
-    expect(source).toContain(`import createLaikaBackend from '@laikacms/decap-cms/backends/laika';`);
-    expect(source).toContain(`CMS.registerBackend('laika', createLaikaBackend());`);
+    expect(source).toContain(`import { createContentiaBackend } from '@contentia/decap';`);
+    expect(source).toContain(`CMS.registerBackend('contentia', createContentiaBackend());`);
+    // The Contentia backend cannot save without the JSON entry codec, so it comes with it.
+    expect(source).toContain(`import { jsonEntryCodec } from '@laikacms/decap-cms/entry-codecs/json';`);
+    expect(source).toContain(`CMS.registerEntryCodec(jsonEntryCodec);`);
     expect(source).toContain(`CMS.registerWidget(DecapCmsWidgetString.Widget());`);
     expect(source).toContain(`CMS.registerWidget(DecapCmsWidgetDatetime.Widget());`);
     // richtext doubles as the `markdown` widget, with serializers and format pack
@@ -52,7 +55,7 @@ describe('decapAdapter.generateModule', () => {
 
   it('registers extra locales and non-default backends', () => {
     const source = decapAdapter.generateModule(selection({
-      backends: ['laika', 'github'],
+      backends: ['contentia', 'github'],
       widgets: ['string'],
       locales: ['nl', 'zh_Hans'],
     }));
@@ -65,12 +68,12 @@ describe('decapAdapter.generateModule', () => {
 
   it('is deterministic regardless of selection order', () => {
     const a = decapAdapter.generateModule(selection({
-      backends: ['github', 'laika'],
+      backends: ['github', 'contentia'],
       widgets: ['datetime', 'string'],
       locales: ['nl', 'de'],
     }));
     const b = decapAdapter.generateModule(selection({
-      backends: ['laika', 'github'],
+      backends: ['contentia', 'github'],
       widgets: ['string', 'datetime'],
       locales: ['de', 'nl'],
     }));
@@ -87,7 +90,7 @@ describe('decapAdapter.generateModule', () => {
   });
 
   it('catalogs stay aligned with the fork subpaths this CLI pins', () => {
-    expect(decapAdapter.backends.map(b => b.name)).toContain('laika');
+    expect(decapAdapter.backends.map(b => b.name)).toContain('contentia');
     expect(decapAdapter.widgets.map(w => w.name)).toContain('richtext');
     expect(decapAdapter.locales).not.toContain('en'); // Always registered as the fallback, not user-selectable.
   });

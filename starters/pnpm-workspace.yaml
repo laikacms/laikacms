@@ -11,11 +11,15 @@ packages:
   - "starter-*"
 
 # Dedupe the core to the starters' own range. The opfs starter injects
-# repositories into the laika backend, so every package must resolve the same
+# repositories into the Decap backend (@contentia/decap), so every package must resolve the same
 # `contentia` copy. Mirrors the `overrides` block in starter-opfs-blog/package.json
 # (honored on a standalone install; ignored for members of this workspace).
 overrides:
-  contentia: "^0.0.1-alpha.1"
+  contentia: "^0.1.0-alpha.2"
+  # TEMPORARY: the published @laikacms/server@6.0.0 still depends on `laikacms`, the package
+  # Contentia replaced. Link the workspace build until the Contentia-based major is on npm, then
+  # delete this line (`pnpm version` moves the starters' ranges to the new release).
+  "@laikacms/server": "link:../packages/server"
 
 # Dependencies whose install scripts are allowed to run (pnpm blocks build
 # scripts by default). esbuild ships its platform binary via postinstall.
@@ -26,8 +30,9 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@esbuild/openharmony-arm64@0.28.2'
-  - '@contentia/astro@0.0.1-alpha.1'
-  - '@contentia/server@0.0.1-alpha.1'
-  - '@contentia/github@0.0.1-alpha.1'
+  # Contentia 0.1.0-alpha.2, published 2026-11-19T15:45Z. Safe to remove after 2026-11-21.
+  - '@contentia/astro@0.1.0-alpha.2'
+  - '@contentia/decap@0.1.0-alpha.2'
+  - '@contentia/vite-plugin@0.1.0-alpha.2'
   - '@laikacms/server@6.0.0'
-  - contentia@0.0.1-alpha.1
+  - contentia@0.1.0-alpha.2

@@ -10,8 +10,9 @@ export const blogCollections = [
     name: 'posts',
     label: 'Blog Posts',
     folder: 'posts',
-    extension: 'md',
-    format: 'markdown',
+    // The admin sends each entry to the Contentia API as a JSON object; the server's storage
+    // serializer is what writes it to disk as a Markdown file with frontmatter.
+    format: 'json',
     create: true,
     slug: '{{slug}}',
     sortable_fields: ['title', 'date'],

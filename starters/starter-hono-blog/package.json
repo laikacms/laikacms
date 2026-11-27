@@ -2,7 +2,7 @@
   "name": "@laikacms/starter-hono-blog",
   "version": "0.0.1",
   "private": true,
-  "description": "Starter blog built with Hono + LaikaCMS on Node.js. Demonstrates createEmbeddedLaika, SSR blog routes, documents via laikacms/compat, and the bare Decap admin app bundled locally.",
+  "description": "Starter blog built with Hono + LaikaCMS on Node.js. Demonstrates createEmbeddedLaika, SSR blog routes, documents read straight from the repository, and the bare Decap admin app bundled locally.",
   "type": "module",
   "scripts": {
     "build:admin": "esbuild src/admin-client.ts --bundle --outfile=public/admin/bundle.js --format=esm --platform=browser",
@@ -13,9 +13,10 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.0.10",
-    "@laikacms/decap-cms": "^4.1.0",
+    "@contentia/decap": "^0.1.0-alpha.2",
+    "@laikacms/decap-cms": "^4.2.0",
     "@laikacms/server": "^6.0.0",
-    "contentia": "^0.0.1-alpha.1",
+    "contentia": "^0.1.0-alpha.2",
     "hono": "^4.12.31",
     "react": "^19.2.8",
     "react-dom": "^19.2.4"

@@ -5,13 +5,13 @@ note: >-
   a diff.
 items:
   - name: GitHub
-    sub: '@contentia/github'
+    sub: contentia/storage/github
     icon: { adapter: github }
   - name: GitLab
-    sub: '@contentia/gitlab'
+    sub: contentia/storage/gitlab
     icon: { adapter: gitlab }
   - name: Bitbucket
-    sub: '@contentia/bitbucket'
+    sub: contentia/storage/bitbucket
     icon: { adapter: bitbucket }
   - name: Gist
     sub: '@laikacms/gist'

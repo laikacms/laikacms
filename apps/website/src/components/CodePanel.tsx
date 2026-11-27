@@ -39,7 +39,7 @@ export function CodePanel({ file, label, repositories }: CodePanelProps) {
     setPulse(p => p + 1);
   }, [active]);
 
-  const code = `import { buildJsonApi } from "contentia/storage-api";
+  const code = `import { buildJsonApi } from "contentia/storage/api";
 import { allowAll } from "contentia/json-api";
 import { ${b.cls} } from "${b.path}";
 

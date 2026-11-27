@@ -2,7 +2,7 @@
   "name": "@laikacms/starter-github-blog",
   "version": "0.0.1",
   "private": true,
-  "description": "Starter blog built with Hono + GitHub repository storage + LaikaCMS. Uses @contentia/github/storage-gh \u2014 stores all content directly in a GitHub repo via the GitHub API, authenticated as a GitHub App. Ideal for JAMstack setups where content lives alongside code.",
+  "description": "Starter blog built with Hono + GitHub repository storage + LaikaCMS. Uses contentia/storage/github \u2014 stores all content directly in a GitHub repo via the GitHub API, authenticated as a GitHub App. Ideal for JAMstack setups where content lives alongside code.",
   "type": "module",
   "scripts": {
     "build:admin": "esbuild src/admin-client.ts --bundle --outfile=public/admin/bundle.js --format=esm --platform=browser",
@@ -12,12 +12,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@contentia/github": "^0.0.1-alpha.1",
-    "@contentia/server": "^0.0.1-alpha.1",
     "@hono/node-server": "^2.0.10",
-    "@laikacms/decap-cms": "^4.1.0",
+    "@contentia/decap": "^0.1.0-alpha.2",
+    "@laikacms/decap-cms": "^4.2.0",
     "@laikacms/server": "^6.0.0",
-    "contentia": "^0.0.1-alpha.1",
+    "contentia": "^0.1.0-alpha.2",
     "hono": "^4.12.31",
     "react": "^19.2.8",
     "react-dom": "^19.2.4"

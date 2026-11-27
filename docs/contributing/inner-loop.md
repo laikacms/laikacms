@@ -33,7 +33,7 @@ the hook will pass too.
 
 ```
 packages/server/src/
-  embedded/   createEmbeddedLaika — filesystem storage + Decap config seeding over @contentia/server/api
+  embedded/   createEmbeddedLaika — filesystem storage + Decap config seeding over contentia/server/api
   ai/         decapAi — chat and session endpoints for the editor assistant
 apps/cli/src/
   commands.ts create + generate commands

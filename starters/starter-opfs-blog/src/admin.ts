@@ -77,7 +77,7 @@ init({
     // The complete config is inline; do not also fetch /admin/config.yml.
     load_config_file: false,
     backend: {
-      name: 'laika',
+      name: 'contentia',
       base_url: window.location.origin,
       api_root: LOCAL_API_BASE,
       // Skips the PKCE OAuth dance; the fetch shim answers the session check.

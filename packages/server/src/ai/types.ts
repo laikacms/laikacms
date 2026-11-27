@@ -133,7 +133,7 @@ export interface Logger {
 export interface DecapAiConfig {
   /**
    * Authenticate a Bearer access token and return the user.
-   * This should be the same callback used in `@contentia/server/api`, backed
+   * This should be the same callback used in `contentia/server/api`, backed
    * by the same `resolveBearer` seam from `contentia/auth`:
    * `{ ...ctx.user, scopes: ctx.scopes }`. Returning `scopes` lets `decapAi`
    * enforce `requiredScope` instead of granting every authenticated user

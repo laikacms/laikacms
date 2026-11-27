@@ -15,17 +15,16 @@
  * Doc gap surfaced: there is no `createEmbeddedLaika` equivalent for edge
  * runtimes.  If you need one, open an issue at github.com/laikacms/laikacms.
  */
-import { CatalogAssetsRepository } from 'contentia/assets-catalog';
-import { collectStream, runTask } from 'contentia/compat';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
 import { DecapCatalogProvider } from 'contentia/catalog-decap';
-import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
-import { jsonSerializer } from 'contentia/storage-serializers-json';
-import { markdownSerializer } from 'contentia/storage-serializers-markdown';
-import { rawSerializer } from 'contentia/storage-serializers-raw';
-import { yamlSerializer } from 'contentia/storage-serializers-yaml';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
+import { jsonSerializer } from 'contentia/serializers/json';
+import { markdownSerializer } from 'contentia/serializers/markdown';
+import { rawSerializer } from 'contentia/serializers/raw';
+import { yamlSerializer } from 'contentia/serializers/yaml';
 import { R2StorageRepository } from 'contentia/storage/r2';
 
-import { contentiaApi } from '@contentia/server/api';
+import { contentiaApi } from 'contentia/server/api';
 
 import { decapConfig } from './decap-config.js';
 
@@ -88,7 +87,7 @@ async function getOrCreate(env: Env): Promise<LaikaResources> {
 /** Seed config.yml into R2 if it does not already exist. */
 async function ensureConfig(storage: R2StorageRepository): Promise<void> {
   try {
-    await runTask(storage.getObject('config.yml'));
+    await storage.getObject('config.yml');
     return; // already present
   } catch {
     // NotFoundError — seed it
@@ -96,14 +95,12 @@ async function ensureConfig(storage: R2StorageRepository): Promise<void> {
   try {
     // metadata.extension: 'yml' forces yamlSerializer regardless of defaultFileExtension ('md'),
     // so the stored key in R2 is config.yml — matching what the log and comments say.
-    await runTask(
-      storage.createOrUpdateObject({
+    await       storage.createOrUpdateObject({
         key: 'config.yml',
         type: 'object',
         content: decapConfig as Record<string, unknown>,
         metadata: { extension: 'yml' },
-      }),
-    );
+      });
     console.log('starter-workers-blog: seeded config.yml into R2');
   } catch (err) {
     console.error('starter-workers-blog: failed to seed config.yml into R2', err);
@@ -157,14 +154,12 @@ export default {
     if (pathname === '/' || pathname === '') {
       const { documents } = await getOrCreate(env);
       try {
-        const { items } = await collectStream(
-          documents.listRecords({
+        const { items } = await           documents.listRecords({
             pagination: { page: 1, perPage: 100 },
             folder: 'posts',
             depth: 1,
             type: 'published',
-          }),
-        );
+          }).collect();
 
         const posts = items
           .filter(r => r.type === 'published')
@@ -201,7 +196,7 @@ export default {
       const slug = postMatch[1];
       const { documents } = await getOrCreate(env);
       try {
-        const post = await runTask(documents.getDocument(`posts/${slug}`));
+        const post = await documents.getDocument(`posts/${slug}`);
         const data = post.content as Record<string, unknown>;
         const title = typeof data.title === 'string' ? data.title : slug;
         const body = typeof data.body === 'string' ? data.body : '';

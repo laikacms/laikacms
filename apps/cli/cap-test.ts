@@ -13,17 +13,17 @@ import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 
-import { buildAssetsApi } from 'contentia/assets-api';
-import { CatalogAssetsRepository } from 'contentia/assets-catalog';
+import { buildAssetsApi } from 'contentia/assets/api';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
 import { ConventionCatalogProvider } from 'contentia/catalog-convention';
-import { buildJsonApi as buildDocumentsApi } from 'contentia/documents-api';
-import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
+import { buildJsonApi as buildDocumentsApi } from 'contentia/documents/api';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
 import { allowAll } from 'contentia/json-api';
-import { buildJsonApi as buildStorageApi } from 'contentia/storage-api';
-import { FileSystemStorageRepository } from 'contentia/storage-fs';
-import { jsonSerializer } from 'contentia/storage-serializers-json';
-import { markdownSerializer } from 'contentia/storage-serializers-markdown';
-import { yamlSerializer } from 'contentia/storage-serializers-yaml';
+import { jsonSerializer } from 'contentia/serializers/json';
+import { markdownSerializer } from 'contentia/serializers/markdown';
+import { yamlSerializer } from 'contentia/serializers/yaml';
+import { buildJsonApi as buildStorageApi } from 'contentia/storage/api';
+import { FileSystemStorageRepository } from 'contentia/storage/fs';
 
 const ROOT = '/tmp/cap-test-content';
 

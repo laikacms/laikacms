@@ -11,8 +11,9 @@
     "typecheck": "astro check"
   },
   "dependencies": {
-    "@contentia/astro": "^0.0.1-alpha.1",
-    "@laikacms/decap-cms": "^4.1.0",
+    "@contentia/astro": "^0.1.0-alpha.2",
+    "@contentia/decap": "^0.1.0-alpha.2",
+    "@laikacms/decap-cms": "^4.2.0",
     "astro": "^7.1.6",
     "prismjs": "^1.30.0",
     "react": "^19.2.8",

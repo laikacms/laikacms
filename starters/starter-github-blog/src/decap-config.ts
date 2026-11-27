@@ -17,7 +17,7 @@ export const blogCollections = [
 ] as const;
 
 export const decapConfig = {
-  backend: { name: 'laika', api_root: '/api/decap' },
+  backend: { name: 'contentia', api_root: '/api/decap' },
   media_folder: 'uploads',
   public_folder: '/uploads',
   collections: blogCollections,

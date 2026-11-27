@@ -11,8 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laikacms/decap-cms": "^4.1.0",
-    "contentia": "^0.0.1-alpha.1",
+    "@contentia/decap": "^0.1.0-alpha.2",
+    "@laikacms/decap-cms": "^4.2.0",
+    "contentia": "^0.1.0-alpha.2",
     "prismjs": "^1.30.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.4"

@@ -17,18 +17,17 @@
  * See .env.example and the starter's README for GitHub App credentials setup.
  * For the full wiring pattern, see docs/guides/decap/standalone-worker.md.
  */
-import { CatalogAssetsRepository } from 'contentia/assets-catalog';
-import { runTask } from 'contentia/compat';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
 import { DecapCatalogProvider } from 'contentia/catalog-decap';
-import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
-import { jsonSerializer } from 'contentia/storage-serializers-json';
-import { markdownSerializer } from 'contentia/storage-serializers-markdown';
-import { rawSerializer } from 'contentia/storage-serializers-raw';
-import { yamlSerializer } from 'contentia/storage-serializers-yaml';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
+import { jsonSerializer } from 'contentia/serializers/json';
+import { markdownSerializer } from 'contentia/serializers/markdown';
+import { rawSerializer } from 'contentia/serializers/raw';
+import { yamlSerializer } from 'contentia/serializers/yaml';
 
-import { contentiaApi } from '@contentia/server/api';
+import { contentiaApi } from 'contentia/server/api';
 import { DEFAULT_DEV_TOKEN } from '@laikacms/server/embedded';
-import { GithubStorageRepository } from '@contentia/github/storage-gh';
+import { GithubStorageRepository } from 'contentia/storage/github';
 
 import { decapConfig } from './decap-config.js';
 
@@ -68,7 +67,7 @@ const storage = new GithubStorageRepository({
 
 async function ensureConfig(): Promise<void> {
   try {
-    await runTask(storage.getObject('config.yml'));
+    await storage.getObject('config.yml');
     return;
   } catch {
     // Not found — seed it
@@ -76,14 +75,12 @@ async function ensureConfig(): Promise<void> {
   try {
     // metadata.extension: 'yml' forces yamlSerializer regardless of defaultFileExtension ('md'),
     // so the stored file in the repo is config.yml — matching what the log says.
-    await runTask(
-      storage.createOrUpdateObject({
+    await       storage.createOrUpdateObject({
         key: 'config.yml',
         type: 'object',
         content: decapConfig as Record<string, unknown>,
         metadata: { extension: 'yml' },
-      }),
-    );
+      });
     console.log('starter-github-blog: seeded config.yml into GitHub repo');
   } catch (err) {
     console.error('starter-github-blog: failed to seed config.yml', err);

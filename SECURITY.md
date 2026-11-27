@@ -9,7 +9,7 @@ Email [security@laikacms.com](mailto:security@laikacms.com). Do not use public i
 This repository ships `@laikacms/server` (`embedded`, `ai`), `laikacli` and the starters. The
 security-relevant building blocks they rely on are Contentia's and are reported to Contentia:
 
-- `@contentia/server/oauth2`: the OAuth 2.0 authorization server (PKCE, passkeys, TOTP, email).
+- `contentia/server/oauth2`: the OAuth 2.0 authorization server (PKCE, passkeys, TOTP, email).
 - `contentia/crypto`: Argon2id password hashing, constant-time comparison, secure random.
 - `contentia/file-sanitizer` and `contentia/sanitizer`: upload and HTML sanitization.
 

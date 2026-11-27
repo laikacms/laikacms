@@ -7,11 +7,11 @@ resulting `api.fetch` is a Web-standard `(Request) => Promise<Response>` handler
 catch-all route.
 
 ```ts
-import { contentiaApi } from '@contentia/server/api';
-import { CatalogAssetsRepository } from 'contentia/assets-catalog';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
 import { DecapCatalogProvider } from 'contentia/catalog-decap';
-import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
-import { R2StorageRepository } from 'contentia/storage-r2';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
+import { contentiaApi } from 'contentia/server/api';
+import { R2StorageRepository } from 'contentia/storage/r2';
 import { Hono } from 'hono';
 // …serializers…
 
@@ -38,11 +38,11 @@ for any other `StorageRepository` implementation to change where content lives:
 
 | Subpath                     | Class                                                                                                                         | Where                           |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `contentia/storage-fs`      | [`FileSystemStorageRepository`](https://contentia.dev/reference/api/contentia/storage/fs/classes/FileSystemStorageRepository) | Node.js local disk              |
-| `contentia/storage-r2`      | `R2StorageRepository`                                                                                                         | Cloudflare R2                   |
-| `contentia/storage-s3`      | S3 shim → `R2StorageRepository`                                                                                               | AWS S3 / MinIO / B2 / DO Spaces |
-| `contentia/storage-drizzle` | [`DrizzleStorageRepository`](https://contentia.dev/reference/api/contentia/storage/drizzle/classes/DrizzleStorageRepository)  | Any SQL DB via Drizzle ORM      |
-| `contentia/storage-webdav`  | [`WebDavStorageRepository`](https://contentia.dev/reference/api/contentia/storage/webdav/classes/WebDavStorageRepository)     | Any RFC 4918 WebDAV server      |
+| `contentia/storage/fs`      | [`FileSystemStorageRepository`](https://contentia.dev/reference/api/contentia/storage/fs/classes/FileSystemStorageRepository) | Node.js local disk              |
+| `contentia/storage/r2`      | `R2StorageRepository`                                                                                                         | Cloudflare R2                   |
+| `contentia/storage/s3`      | S3 shim → `R2StorageRepository`                                                                                               | AWS S3 / MinIO / B2 / DO Spaces |
+| `contentia/storage/drizzle` | [`DrizzleStorageRepository`](https://contentia.dev/reference/api/contentia/storage/drizzle/classes/DrizzleStorageRepository)  | Any SQL DB via Drizzle ORM      |
+| `contentia/storage/webdav`  | [`WebDavStorageRepository`](https://contentia.dev/reference/api/contentia/storage/webdav/classes/WebDavStorageRepository)     | Any RFC 4918 WebDAV server      |
 
 > `FileSystemStorageRepository` requires `node:fs` and a writable local filesystem, so it runs on
 > **Node.js** and **Deno 2** (which supports `node:` built-ins) but not on edge runtimes (Cloudflare
@@ -62,10 +62,7 @@ or asset operation will succeed, seed that config into storage once (e.g. in a s
 one-time migration, or a first-boot handler):
 
 ```ts
-import { runTask } from 'contentia/compat';
-
-await runTask(
-  storage.createOrUpdateObject({
+await storage.createOrUpdateObject({
     key: 'config', // must match the `configKey` option you passed to DecapCatalogProvider
     content: {
       collections: [
@@ -113,7 +110,7 @@ Both copies must describe the same collections. The recommended pattern is to ke
 // shared/decap-config.ts — one source of truth for both sides
 export const decapConfig = {
   backend: {
-    name: 'laika',
+    name: 'contentia',
     base_url: 'http://localhost:3000', // URL where your LaikaCMS API runs; required for the browser
     api_root: '/api/decap',
   },
@@ -134,10 +131,9 @@ export const decapConfig = {
 Seed it server-side once:
 
 ```ts
-import { runTask } from 'contentia/compat';
 import { decapConfig } from './shared/decap-config.js';
 
-await runTask(storage.createOrUpdateObject({ key: 'config', content: decapConfig }));
+await storage.createOrUpdateObject({ key: 'config', content: decapConfig });
 ```
 
 Pass it to the browser:
@@ -157,15 +153,15 @@ any other RFC 4918 server. Only a URL (and optionally Basic auth) is needed. Con
 other `StorageRepository` and pass it to `contentiaApi(...)`:
 
 ```ts
-import { contentiaApi } from '@contentia/server/api';
-import { CatalogAssetsRepository } from 'contentia/assets-catalog';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
 import { DecapCatalogProvider } from 'contentia/catalog-decap';
-import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
-import { jsonSerializer } from 'contentia/storage-serializers-json';
-import { markdownSerializer } from 'contentia/storage-serializers-markdown';
-import { rawSerializer } from 'contentia/storage-serializers-raw';
-import { yamlSerializer } from 'contentia/storage-serializers-yaml';
-import { WebDavStorageRepository } from 'contentia/storage-webdav';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
+import { jsonSerializer } from 'contentia/serializers/json';
+import { markdownSerializer } from 'contentia/serializers/markdown';
+import { rawSerializer } from 'contentia/serializers/raw';
+import { yamlSerializer } from 'contentia/serializers/yaml';
+import { contentiaApi } from 'contentia/server/api';
+import { WebDavStorageRepository } from 'contentia/storage/webdav';
 
 const storage = new WebDavStorageRepository(
   {

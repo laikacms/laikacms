@@ -6,22 +6,22 @@ repositories:
   - id: fs
     label: Filesystem
     cls: FileSystemStorageRepository
-    path: laikacms/storage-fs
+    path: contentia/storage/fs
     ctor: 'new FileSystemStorageRepository({ basePath: "./content" })'
   - id: r2
     label: Cloudflare R2
     cls: R2StorageRepository
-    path: laikacms/storage-r2
+    path: contentia/storage/r2
     ctor: 'new R2StorageRepository({ bucket: env.CONTENT_BUCKET })'
   - id: gh
     label: GitHub
-    cls: GitHubStorageRepository
-    path: '@contentia/github/storage-gh'
-    ctor: 'new GitHubStorageRepository({ app, repo: "acme/content" })'
+    cls: GithubStorageRepository
+    path: 'contentia/storage/github'
+    ctor: 'new GithubStorageRepository({ app, repo: "acme/content" })'
   - id: sql
     label: SQL (Drizzle)
     cls: DrizzleStorageRepository
-    path: laikacms/storage-drizzle
+    path: contentia/storage/drizzle
     ctor: 'new DrizzleStorageRepository({ db })'
   - id: notion
     label: Notion

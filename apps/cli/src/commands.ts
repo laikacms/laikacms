@@ -1,43 +1,43 @@
 import path from 'node:path';
 
+import { Command, Flag, Prompt } from 'effect/cli';
 import * as Effect from 'effect/Effect';
-import { Command, Flag, Prompt } from 'effect/unstable/cli';
 
 import { bootstrapApplication, type PackageManager, STARTERS } from './bootstrap.js';
 import { cmsAdapters, DEFAULT_CMS_ADAPTER, findCmsAdapter } from './cms/registry.js';
 import type { CmsAdapter, CmsConfigCodegen, CmsSelection } from './cms/types.js';
 import { watchFile } from './watch.js';
 
-const createDirectory = Flag.directory('directory').pipe(
+const createDirectory = Flag.Directory('directory').pipe(
   Flag.withAlias('d'),
   Flag.withDescription('Directory to create (default: ./my-laika-app, wizard asks)'),
   Flag.optional,
 );
-const createStarter = Flag.string('starter').pipe(
+const createStarter = Flag.String('starter').pipe(
   Flag.withDescription(`Starter template (default: ${STARTERS[0]})`),
   Flag.optional,
 );
-const createName = Flag.string('name').pipe(
+const createName = Flag.String('name').pipe(
   Flag.withDescription('package.json name (default: directory name)'),
   Flag.optional,
 );
-const createTitle = Flag.string('title').pipe(
+const createTitle = Flag.String('title').pipe(
   Flag.withDescription('Starter site title (default: My Blog, wizard asks)'),
   Flag.optional,
 );
-const createPackageManager = Flag.string('package-manager').pipe(
+const createPackageManager = Flag.String('package-manager').pipe(
   Flag.withDescription(
     'Package manager used to install dependencies: pnpm, npm, yarn, or bun (default: pnpm, wizard asks)',
   ),
   Flag.optional,
 );
-const createSkipInstall = Flag.boolean('skip-install').pipe(
+const createSkipInstall = Flag.Boolean('skip-install').pipe(
   Flag.withDescription('Create the application without installing dependencies'),
   Flag.withDefault(false),
 );
 const cmsFlagDescription = (purpose: string) =>
   `${purpose} (default: ${DEFAULT_CMS_ADAPTER.name}). One of: ${cmsAdapters.map(a => a.name).join(', ')}`;
-const createCms = Flag.string('cms').pipe(
+const createCms = Flag.String('cms').pipe(
   Flag.withDescription(
     cmsFlagDescription(
       'CMS to scaffold — the admin UI the app ships with; the wizard asks once there is more than one',
@@ -46,7 +46,7 @@ const createCms = Flag.string('cms').pipe(
   Flag.optional,
 );
 const listFlag = (name: string, description: string) =>
-  Flag.string(name).pipe(Flag.withDescription(description), Flag.optional);
+  Flag.String(name).pipe(Flag.withDescription(description), Flag.optional);
 // Catalogs are per-CMS, so the names listed here are the default CMS's.
 const createBackends = listFlag(
   'backends',
@@ -66,7 +66,7 @@ const createLocales = listFlag(
   'locales',
   'Comma-separated extra admin UI locales to register (default: none — `en` is built in; wizard asks)',
 );
-const createYes = Flag.boolean('yes').pipe(
+const createYes = Flag.Boolean('yes').pipe(
   Flag.withAlias('y'),
   Flag.withDescription('Accept all defaults and skip the wizard prompts'),
   Flag.withDefault(false),
@@ -113,7 +113,7 @@ export const makeCreateCommand = (name = 'create', binName = 'laika') =>
         const starter = yield* resolve(
           flags.starter,
           interactive && STARTERS.length > 1,
-          Prompt.select<string>({
+          Prompt.Select<string>({
             message: 'Which starter?',
             choices: STARTERS.map(s => ({ title: s, value: s })),
           }),
@@ -122,19 +122,19 @@ export const makeCreateCommand = (name = 'create', binName = 'laika') =>
         const directory = yield* resolve(
           flags.directory,
           interactive,
-          Prompt.text({ message: 'Where should the app be created?', default: './my-laika-app' }),
+          Prompt.String({ message: 'Where should the app be created?', default: './my-laika-app' }),
           './my-laika-app',
         );
         const title = yield* resolve(
           flags.title,
           interactive,
-          Prompt.text({ message: 'Site title?', default: 'My Blog' }),
+          Prompt.String({ message: 'Site title?', default: 'My Blog' }),
           'My Blog',
         );
         const packageManager = yield* resolve(
           flags.packageManager,
           interactive,
-          Prompt.select<string>({
+          Prompt.Select<string>({
             message: 'Package manager?',
             choices: (['pnpm', 'npm', 'yarn', 'bun'] as const).map(pm => ({ title: pm, value: pm })),
           }),
@@ -150,7 +150,7 @@ export const makeCreateCommand = (name = 'create', binName = 'laika') =>
         const cmsName = yield* resolve(
           flags.cms,
           interactive && cmsAdapters.length > 1,
-          Prompt.select<string>({
+          Prompt.Select<string>({
             message: 'Which CMS?',
             choices: cmsAdapters.map(a => ({ title: a.title, value: a.name, description: a.description })),
           }),
@@ -183,7 +183,7 @@ export const makeCreateCommand = (name = 'create', binName = 'laika') =>
         const backends = yield* resolveList(
           flags.backends,
           interactive && adapter.backends.length > 0,
-          Prompt.multiSelect<string>({
+          Prompt.MultiSelect<string>({
             message: `${adapter.title} backends to register (space toggles, enter confirms)`,
             choices: adapter.backends.map(b => ({
               title: b.name,
@@ -198,7 +198,7 @@ export const makeCreateCommand = (name = 'create', binName = 'laika') =>
         const widgets = yield* resolveList(
           flags.widgets,
           interactive && adapter.widgets.length > 0,
-          Prompt.multiSelect<string>({
+          Prompt.MultiSelect<string>({
             message: 'Widgets to register',
             choices: adapter.widgets.map(w => ({
               title: w.name,
@@ -212,7 +212,7 @@ export const makeCreateCommand = (name = 'create', binName = 'laika') =>
         const locales = yield* resolveList(
           flags.locales,
           interactive && adapter.locales.length > 0,
-          Prompt.multiSelect<string>({
+          Prompt.MultiSelect<string>({
             message: 'Extra admin UI locales (`en` is built in)',
             choices: adapter.locales.map(l => ({ title: l, value: l })),
           }),
@@ -265,12 +265,12 @@ export const createCommand = makeCreateCommand();
 // Which config format is read is the adapter's business: see `cms/registry.ts`.
 // ---------------------------------------------------------------------------
 
-const generateCms = Flag.string('cms').pipe(
+const generateCms = Flag.String('cms').pipe(
   Flag.withDescription(cmsFlagDescription('CMS whose config format to read')),
   Flag.withDefault(DEFAULT_CMS_ADAPTER.name),
 );
 
-const generateInput = Flag.string('input').pipe(
+const generateInput = Flag.String('input').pipe(
   Flag.withAlias('i'),
   Flag.withDescription(
     'Path to the CMS config file (default: auto-discover, e.g. ./config.{yml,yaml} or ./src/config.{yml,yaml})',
@@ -278,7 +278,7 @@ const generateInput = Flag.string('input').pipe(
   Flag.optional,
 );
 
-const generateOutput = Flag.string('output').pipe(
+const generateOutput = Flag.String('output').pipe(
   Flag.withAlias('o'),
   Flag.withDescription(
     'Path to generated .ts (default: config.gen.ts next to the input)',
@@ -286,7 +286,7 @@ const generateOutput = Flag.string('output').pipe(
   Flag.optional,
 );
 
-const generateWatch = Flag.boolean('watch').pipe(
+const generateWatch = Flag.Boolean('watch').pipe(
   Flag.withAlias('w'),
   Flag.withDescription('Regenerate whenever the input file changes'),
   Flag.withDefault(false),

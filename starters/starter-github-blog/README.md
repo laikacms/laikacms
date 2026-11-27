@@ -12,12 +12,6 @@ from the same repo that powers your CMS.
 
 ## Quick start
 
-> **Needs the first Contentia alpha on npm.** This starter installs `@contentia/github@^0.0.1-alpha.1`.
-> Until that version is published, use the [Working from the monorepo](#working-from-the-monorepo)
-> steps below.
-
-Once the package is published:
-
 ```bash
 # 1. Copy and fill in credentials
 cp .env.example .env
@@ -34,13 +28,13 @@ Open <http://localhost:3000> for the blog and <http://localhost:3000/admin/> for
 
 ## Working from the monorepo
 
-If you cloned the `contentia` repository and are running this starter in-place (not via the wizard),
-the `starters/pnpm-workspace.yaml` carries `link:` overrides pointing at local builds of packages
-that are ahead of npm. Build those packages first, then install and run:
+If you cloned the `laikacms` repository and are running this starter in-place (not via the wizard),
+`starters/pnpm-workspace.yaml` links `@laikacms/server` to the local build until its Contentia-based
+release is on npm. Build it first, then install and run:
 
 ```sh
-# Build the linked packages (run from this directory)
-pnpm -C ../.. --filter laikacms --filter @laikacms/server --filter @contentia/github build
+# Build the linked package (run from this directory)
+pnpm -C ../.. --filter @laikacms/server build
 
 pnpm install
 pnpm dev

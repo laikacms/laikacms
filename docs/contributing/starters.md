@@ -36,11 +36,11 @@ Starters pin published `contentia` / `@contentia/*` / `@laikacms/*` caret ranges
 
 If you prefer to wire an app without the wizard, these building blocks are the right starting point:
 
-- `@contentia/server/api` — `contentiaApi(...)`, the Decap-compatible HTTP API. Mount `.fetch` on a
+- `contentia/server/api` — `contentiaApi(...)`, the Decap-compatible HTTP API. Mount `.fetch` on a
   catch-all route.
-- `@laikacms/decap-cms/backends/laika` — `createLaikaBackend()`, the Decap CMS backend the admin UI
-  registers to talk to that API.
-- `@contentia/server/oauth2` — `contentiaOauth2(...)`, an optional PKCE OAuth2 login server.
+- `@contentia/decap` — `createContentiaBackend()`, the Decap CMS backend the admin UI registers to
+  talk to that API.
+- `contentia/server/oauth2` — `contentiaOauth2(...)`, an optional PKCE OAuth2 login server.
 - A `StorageRepository` for your runtime — `contentia/storage/fs` (Node), `contentia/storage/r2`
   (Workers / R2), `contentia/storage/drizzle`, `contentia/storage/webdav`, etc.
 

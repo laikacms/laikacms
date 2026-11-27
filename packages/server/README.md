@@ -1,12 +1,12 @@
 # @laikacms/server
 
-The Laika CMS server pieces that sit on top of [`@contentia/server`](https://contentia.dev/): an
-all-in-one embedded Decap backend for Node.js, and the chat/session endpoints behind the Decap
-editor's AI assistant. Both are thin and opinionated; the generic JSON:API router and the OAuth 2.0
-server they build on are Contentia's (`@contentia/server/api`, `@contentia/server/oauth2`).
+The Laika CMS server pieces that sit on top of [Contentia](https://contentia.dev/): an all-in-one
+embedded Decap backend for Node.js, and the chat/session endpoints behind the Decap editor's AI
+assistant. Both are thin and opinionated; the generic JSON:API router and the OAuth 2.0 server they
+build on are Contentia's (`contentia/server/api`, `contentia/server/oauth2`).
 
 ```bash
-pnpm add @laikacms/server contentia @contentia/server
+pnpm add @laikacms/server contentia@alpha
 ```
 
 ## Exports
@@ -16,14 +16,14 @@ pnpm add @laikacms/server contentia @contentia/server
 | `@laikacms/server/embedded` | Quick-start all-in-one Node.js backend: filesystem storage + config seeding (see below) |
 | `@laikacms/server/ai`       | AI chat + session endpoints for the Decap CMS assistant (optional `ai` peer)            |
 
-The admin-side counterpart, `createLaikaBackend()`, lives in the fork:
-[`@laikacms/decap-cms/backends/laika`](https://www.npmjs.com/package/@laikacms/decap-cms).
+The admin-side counterpart, `createContentiaBackend()`, is Contentia's Decap backend:
+[`@contentia/decap`](https://contentia.dev/guides/decap).
 
 ### `embedded` — quick-start Node.js backend
 
 `createEmbeddedLaika()` wires a complete filesystem-backed Decap CMS backend from one options
 object. It is Node.js-only — for edge runtimes (Cloudflare Workers, Deno Deploy) use `contentiaApi`
-from `@contentia/server/api` directly.
+from `contentia/server/api` directly.
 
 ```ts
 import { resolve } from 'node:path';
@@ -36,7 +36,7 @@ export const laika = createEmbeddedLaika({
   basePath: '/api/decap',
   auth: { mode: 'dev', devToken: 'my-local-token' }, // devToken is optional; defaults to DEFAULT_DEV_TOKEN
   decapConfig: {
-    backend: { name: 'laika', api_root: '/api/decap' },
+    backend: { name: 'contentia', api_root: '/api/decap' },
     media_folder: 'public/uploads',
     public_folder: '/uploads',
     collections: [...],
@@ -73,8 +73,8 @@ export const laika = createEmbeddedLaika({
 config.
 
 The `User` type, the `authorize` gate, CORS and advisory entry locking are all
-`@contentia/server/api` features; see its
-[reference](https://contentia.dev/reference/api/server/api/).
+`contentia/server/api` features; see its
+[reference](https://contentia.dev/reference/api/contentia/server/api/).
 
 ### `ai` — the editor assistant
 

@@ -16,7 +16,7 @@ init({
     // The complete config is inline; do not also fetch /admin/config.yml.
     load_config_file: false,
     backend: {
-      name: 'laika',
+      name: 'contentia',
       base_url: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000',
       api_root: '/api/decap',
       dev_token: 'dev-local-laika-token',

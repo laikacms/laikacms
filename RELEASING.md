@@ -1,76 +1,71 @@
 # Releasing
 
-All four public packages (`contentia`, `@laikacms/server`, `@contentia/vite-plugin`,
-`@contentia/astro`) are version-fixed via changesets and released together with `changeset publish`.
-Publishing MUST go through pnpm (never `npm publish`): pnpm resolves `catalog:` dependency ranges
-into the tarball, npm does not — `prepack` guards against this via
-`scripts/check-no-pnpm-catalog-deps.mjs`. `changeset publish` is safe here: it detects pnpm from the
-root `packageManager` field and runs `pnpm publish` per package. It also skips versions already on
-npm, so re-running it (or racing CI) is harmless.
+This repository publishes two packages to npm, each on its own version line:
 
-Publishing runs locally via `pnpm release` (see below) — GH Actions billing is org-wide blocked, so
-the npm publish step is not automated in CI. Pushing a `v*` tag triggers only
-`.github/workflows/create-release.yml`, which creates the matching GitHub release.
+| Package            | Changelog                                                      |
+| ------------------ | -------------------------------------------------------------- |
+| `@laikacms/server` | [packages/server/CHANGELOG.md](./packages/server/CHANGELOG.md) |
+| `laikacli`         | [apps/cli/CHANGELOG.md](./apps/cli/CHANGELOG.md)               |
 
-## Alpha releases
+The starters, the docs and the website are not published. Contentia (`contentia`, `@contentia/*`)
+and the Decap fork (`@laikacms/decap-cms`) are released from their own repositories.
 
-```sh
-pnpm changeset pre enter alpha   # once, at the start of an alpha cycle
-pnpm changeset                   # as usual, per change
-pnpm changeset version           # bumps to e.g. 1.3.0-alpha.0
-git commit -am "chore(release): version packages to 1.3.0-alpha.0"
-pnpm release                     # publishes to npm under the alpha dist-tag
-git tag v1.3.0-alpha.0
-git push origin develop v1.3.0-alpha.0
-```
+## Versioning rules
 
-While `.changeset/pre.json` exists (pre mode), `changeset publish` automatically publishes under the
-prerelease dist-tag (`alpha`, likewise `beta`/`rc`), so `latest` keeps pointing at the last stable
-release. Consumers install with `npm install contentia@alpha`.
+Both packages follow [semantic versioning](https://semver.org/). Every change a user can notice gets
+a changeset (`pnpm changeset`) in the pull request that makes it, and the changeset picks the bump:
 
-End the alpha cycle with `pnpm changeset pre exit` before versioning the stable release.
+- **Breaking: major** (minor while a package is on `0.x`, as `laikacli` is). A removed or renamed
+  export, import path, option, CLI command or flag; a changed default; a higher minimum Node.js
+  version; a move to a Contentia release that has breaking changes of its own.
+- **New: minor** (patch on `0.x`). A new export, option, command or flag.
+- **Fix: patch.** A fix that keeps the documented behaviour.
 
-## Stable releases
+A breaking changeset says what to change in an app, with before and after code where that helps. Its
+text becomes the changelog entry, so write it for the person upgrading.
 
-Same flow without pre mode: `pnpm changeset version`, commit, run `pnpm release` to publish, then
-tag `vX.Y.Z` and push so the GitHub release is created.
+`pnpm check:docs` checks that every import path the docs show exists in the installed versions, so a
+breaking change cannot leave a README or guide pointing at a path that is gone.
 
-## Publishing from your machine
+`pnpm check:effect` checks that the workspace is on the same Effect release as the Contentia it
+installs: the `effect` and `@effect/*` catalog ranges equal the range `contentia` declares, no
+package pins Effect on its own, and the lockfile resolves one copy. It runs before every push and at
+the start of `pnpm release`, which stops before publishing when it fails. When a Contentia upgrade
+moves its Effect range, move the catalog entries in `pnpm-workspace.yaml` in the same change.
 
-`pnpm release` runs `changeset publish` locally using your local npm credentials — it publishes
-whatever versioned-but-unpublished packages exist, under the correct dist-tag (pre mode aware).
-Afterwards, push the `v*` tag so `.github/workflows/create-release.yml` creates the GitHub release.
+## Release steps
 
-## Git platform packages
-
-`@contentia/github`, `@contentia/gitlab`, and `@contentia/bitbucket` are **not** part of the
-changeset `fixed` group — they version independently. To publish one:
+Publishing runs locally. GitHub Actions billing is frozen (see [AGENTS.md](./AGENTS.md)), so nothing
+here publishes from CI.
 
 ```sh
-pnpm changeset                           # select the git platform package(s) only
-pnpm changeset version                   # bumps its version
-git commit -am "chore(release): bump @contentia/github to X.Y.Z"
-pnpm --filter @contentia/github release   # or @contentia/gitlab / @contentia/bitbucket
-git tag @contentia/github@X.Y.Z
-git push origin develop @contentia/github@X.Y.Z
+pnpm run version          # apply the changesets and sync the starters to the new versions
+git commit -am "chore(release): version packages"
+pnpm build
+pnpm release              # check Effect is in sync, write SBOMs, then publish every version that is not on npm yet
+pnpm changeset tag        # tag what was published, e.g. @laikacms/server@7.0.0
+git push origin develop
+git push origin --tags
 ```
 
-Publishing requires owner npm credentials (same as for the four core packages). The `prepack` guard
-(`scripts/check-no-pnpm-catalog-deps.mjs`) runs automatically, so always use `pnpm publish` or
-`changeset publish` — never `npm publish` directly.
+Always publish through pnpm (`pnpm release` runs `changeset publish`, which runs `pnpm publish` per
+package). pnpm resolves `catalog:` ranges into the tarball and npm does not; the `prepack` guard
+(`scripts/check-no-pnpm-catalog-deps.mjs`) stops an npm publish that would ship them. Re-running
+`pnpm release` is safe: versions already on npm are skipped.
 
-## SBOM (Software Bill of Materials)
+## Prereleases
 
-`pnpm gen-sbom` generates a CycloneDX SBOM for each published package (`contentia`,
-`@laikacms/server`, `@contentia/vite-plugin`, `@contentia/astro`, `@contentia/github`,
-`@contentia/gitlab`, `@contentia/bitbucket`) via pnpm's built-in `pnpm sbom` command — no extra
-dependency needed. Output goes to `sbom/laikacms.cdx.json`, `sbom/laikacms-server.cdx.json`,
-`sbom/laikacms-vite-plugin.cdx.json`, `sbom/laikacms-astro.cdx.json`,
-`sbom/laikacms-github.cdx.json`, `sbom/laikacms-gitlab.cdx.json`, and
-`sbom/laikacms-bitbucket.cdx.json` (all gitignored — regenerate, don't commit). The script is
-`scripts/generate-sbom.mjs`.
+To publish a version under a dist-tag instead of `latest`, enter pre mode before versioning:
 
-This is intentionally a local/publish-time step, not a GitHub Actions workflow step — GH Actions
-billing is org-wide blocked (see `AGENTS.md`), so anything load-bearing runs locally. `pnpm release`
-runs it automatically before `changeset publish`; run it by hand (`pnpm gen-sbom`) any time you want
-a fresh SBOM, e.g. right before cutting a release or for a supply-chain audit.
+```sh
+pnpm changeset pre enter alpha
+pnpm run version          # e.g. 7.0.0-alpha.0
+```
+
+While `.changeset/pre.json` exists, `changeset publish` uses the `alpha` dist-tag, so `latest` stays
+on the last stable release. Run `pnpm changeset pre exit` before versioning the stable release.
+
+## SBOMs
+
+`pnpm gen-sbom` (run by `pnpm release`) writes a CycloneDX SBOM per published package to `sbom/`
+(gitignored) with pnpm's built-in `pnpm sbom`. See `scripts/generate-sbom.mjs`.

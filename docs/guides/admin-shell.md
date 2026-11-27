@@ -1,11 +1,11 @@
 # Serving the Decap admin shell
 
-The admin UI requires a compiled browser bundle — compile the Laika backend and Decap CMS together
-with esbuild, then serve the resulting files as static assets.
+The admin UI requires a compiled browser bundle — compile the Contentia backend (`@contentia/decap`)
+and Decap CMS together with esbuild, then serve the resulting files as static assets.
 
 > **Why not esm.sh / import maps?** esm.sh re-bundles packages on the fly but does not fully resolve
-> deep `export *` barrel chains. The `@laikacms/decap-cms/backends/laika` subpath depends on symbols
-> re-exported through several barrel layers (e.g.
+> deep `export *` barrel chains. The `@contentia/decap` backend depends on symbols re-exported
+> through several barrel layers (e.g.
 > [`DocumentsCompatibilityDate`](https://contentia.dev/reference/api/contentia/documents/type-aliases/DocumentsCompatibilityDate))
 > that esm.sh's bundler drops, so the admin silently fails to load. esbuild resolves all transitive
 > imports at build time and produces a self-contained bundle with no runtime CDN dependency.
@@ -13,57 +13,43 @@ with esbuild, then serve the resulting files as static assets.
 ### Install build dependencies
 
 ```bash
-npm install @laikacms/server @laikacms/decap-cms @emotion/react @emotion/styled esbuild --save-dev
+npm install @laikacms/decap-cms @contentia/decap@alpha @emotion/react @emotion/styled esbuild --save-dev
 ```
 
-`@laikacms/decap-cms` is the scoped Decap CMS fork that provides the `@laikacms/decap-cms/lib/util`,
-`/lib/auth`, `/ui-default`, and `/core` subpaths required by the Laika backend at bundle time.
-Without it the esbuild step will fail with "Could not resolve" errors. `@emotion/react` and
-`@emotion/styled` are required (non-optional) peer dependencies of `@laikacms/decap-cms` — the admin
-shell is styled with Emotion.
+`@laikacms/decap-cms` (4.2 or later) is the scoped Decap CMS fork that provides the
+`@laikacms/decap-cms/lib/backend` and `/lib/util` subpaths `@contentia/decap` builds on. Without it
+the esbuild step will fail with "Could not resolve" errors. `@emotion/react` and `@emotion/styled`
+are required (non-optional) peer dependencies of `@laikacms/decap-cms` — the admin shell is styled
+with Emotion.
 
-### Root import vs `laika-app/bare`
+### Create the admin entry point
 
-`@laikacms/decap-cms` ships two entry points for the admin app:
-
-| Entry point                          | Bundle includes                                       | When to use                                                               |
-| ------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------- |
-| `@laikacms/decap-cms` (root)         | All built-in widgets, backend, locales pre-registered | Quick setup; you just call `CMS.init()`                                   |
-| `@laikacms/decap-cms/laika-app/bare` | Nothing pre-registered                                | Only register what you use — smaller bundle; used by all curated starters |
-
-The bare entry requires explicit `CMS.registerBackend(...)` and `CMS.registerWidget(...)` calls:
+Boot the bare app, `@laikacms/decap-cms/laika-app/bare`. It registers nothing by itself and mounts
+only when you call `init()`, so the bundle holds just the backend, codecs and widgets you register.
+All curated starters use it, and `npx laikacli create` generates this file from a list of widgets.
 
 ```typescript
-// admin/index.ts (bare approach — used by all starters)
-import createLaikaBackend from '@laikacms/decap-cms/backends/laika';
+// admin/index.ts
+import { createContentiaBackend } from '@contentia/decap';
+import { jsonEntryCodec } from '@laikacms/decap-cms/entry-codecs/json';
 import { CMS, init } from '@laikacms/decap-cms/laika-app/bare';
 import en from '@laikacms/decap-cms/locales/en';
 import DecapCmsWidgetString from '@laikacms/decap-cms/widgets/string';
 
 CMS.registerLocale('en', en);
-CMS.registerBackend('laika', createLaikaBackend());
+CMS.registerBackend('contentia', createContentiaBackend());
+// Collections are stored as JSON; without the codec, saving an entry is blocked.
+CMS.registerEntryCodec(jsonEntryCodec);
 CMS.registerWidget(DecapCmsWidgetString.Widget());
 // register only the widgets your collections actually use
 
-init({ config: {/* ... */} });
-```
-
-The root-import approach shown below is simpler but includes all widgets regardless of use:
-
-### Create the admin entry point
-
-```typescript
-// admin/index.ts
-import { DecapCmsApp as CMS } from '@laikacms/decap-cms';
-import { createLaikaBackend } from '@laikacms/decap-cms/backends/laika';
-
-const LaikaBackend = createLaikaBackend();
-CMS.registerBackend('laika', LaikaBackend);
-CMS.init({
+init({
   config: {
+    // The complete config is inline; do not also fetch admin/config.yml.
+    load_config_file: false,
     backend: {
-      name: 'laika',
-      base_url: 'http://localhost:3000', // URL where your LaikaCMS API is running; required
+      name: 'contentia',
+      base_url: 'http://localhost:3000', // URL where your Contentia API is running; required
       api_root: '/api/decap',
       dev_token: 'dev-secret-change-me', // dev-only: bypasses OAuth2; remove for production
     },
@@ -76,9 +62,14 @@ CMS.init({
 });
 ```
 
-> **`base_url` is required.** Without it, Decap cannot locate the Laika API and the admin shows
+> **Not the root import.** `@laikacms/decap-cms` (the package root) pre-registers every widget and
+> mounts the admin as soon as it is imported. Calling `init()` after it mounts a second time, which
+> crashes the page, and the bundle needs the map widget's `ol` peer to build.
+
+> **`base_url` is required.** Without it, Decap cannot locate the Contentia API and the admin shows
 > "Missing required configuration: base_url and app_id are required". Set it to the origin where
-> your [`contentiaApi`](https://contentia.dev/reference/api/server/api/functions/contentiaApi)
+> your
+> [`contentiaApi`](https://contentia.dev/reference/api/contentia/server/api/functions/contentiaApi)
 > handler runs (e.g. `http://localhost:3000` locally, your public URL in production).
 >
 > **`dev_token`** lets the Decap admin authenticate without a full OAuth2 flow during development —
@@ -86,8 +77,9 @@ CMS.init({
 > this field before deploying to production and wire a real OAuth2 / JWT validator instead (see
 > [Production auth with `decap-oauth2`](./auth#production-auth-with-decap-oauth2) below).
 >
-> Alternatively, omit `config:` from `CMS.init()` and place the backend settings in
-> `admin/config.yml` next to `index.html` — Decap loads it automatically at startup. See
+> Alternatively, call `init()` without `config:` and place the backend settings in
+> `admin/config.yml` next to `index.html`. Reading a YAML config needs the YAML codec registered too
+> (`yamlEntryCodec` from `@laikacms/decap-cms/entry-codecs/yaml`). See
 > [quickstart-fs-decap](./quickstart-fs) for a complete `config.yml` example.
 
 ### Create the HTML shell
@@ -113,7 +105,7 @@ CMS.init({
 # Build the bundle (re-run after editing admin/index.ts)
 npx esbuild admin/index.ts --bundle --outfile=admin/bundle.js --format=esm --platform=browser
 
-# Terminal 1 — LaikaCMS API (with CORS if admin runs on a different port)
+# Terminal 1 — Contentia API (with CORS if admin runs on a different port)
 npm start
 
 # Terminal 2 — admin UI
@@ -148,15 +140,15 @@ For full control (custom widgets, the Decap React tree) you can instead render a
 
 ```ts
 // src/components/DecapAdmin.tsx (a React island)
+import { createContentiaBackend } from '@contentia/decap';
 import { App } from '@laikacms/decap-cms/app';
-import { createLaikaBackend } from '@laikacms/decap-cms/backends/laika';
 import DecapCmsCore, { DecapCmsProvider } from '@laikacms/decap-cms/core';
 import DEFAULT_WIDGET_STRING from '@laikacms/decap-cms/widgets/string';
 // …other widgets…
 
 import { decapConfig } from '~/lib/decap-config.ts';
 
-DecapCmsCore.registerBackend('laika', createLaikaBackend());
+DecapCmsCore.registerBackend('contentia', createContentiaBackend());
 DecapCmsCore.registerWidget(DEFAULT_WIDGET_STRING);
 // …etc…
 

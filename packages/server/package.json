@@ -4,7 +4,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "Laika CMS server pieces: the embedded all-in-one Decap backend and the AI assistant endpoints, on top of @contentia/server.",
+  "description": "Laika CMS server pieces: the embedded all-in-one Decap backend and the AI assistant endpoints, on top of Contentia.",
   "keywords": [
     "laikacms",
     "headless-cms",
@@ -78,8 +78,7 @@
     "prepack": "node ../../scripts/check-no-pnpm-catalog-deps.mjs"
   },
   "dependencies": {
-    "@contentia/server": "^0.0.1-alpha.1",
-    "contentia": "^0.0.1-alpha.1",
+    "contentia": "^0.1.0-alpha.2",
     "effect": "catalog:default"
   },
   "peerDependencies": {

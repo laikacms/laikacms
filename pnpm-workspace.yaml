@@ -22,12 +22,12 @@ catalogs:
   aws:
     "aws-jwt-verify": "^5.2.1"
   default:
-    "@effect/platform-node": "4.0.0-beta.104"
-    "@effect/platform-node-shared": "4.0.0-beta.104"
+    "@effect/platform-node": "^4.1.4"
+    "@effect/platform-node-shared": "^4.1.4"
     "@mdx-js/rollup": "^3.1.1"
     "@tailwindcss/vite": "^4.2.2"
     "bcryptjs": "^3.0.3"
-    "effect": "4.0.0-beta.104"
+    "effect": "^4.1.4"
     "es-module-lexer": "^2.3.1"
     "gray-matter": "^4.0.3"
     "import-meta-resolve": "^4.2.0"
@@ -116,6 +116,10 @@ strictPeerDependencies: false
 # exempt packages we bumped to same-day releases in d7ded4b7. Safe to remove
 # once those entries are older than a day (after 2026-08-07).
 minimumReleaseAgeExclude:
+  # Contentia 0.1.0-alpha.2, published 2026-11-19T15:45Z. Safe to remove after 2026-11-21.
+  - 'contentia@0.1.0-alpha.2'
+  - '@contentia/astro@0.1.0-alpha.2'
+  - '@contentia/vite-plugin@0.1.0-alpha.2'
   - "@ai-sdk/*"
   - "ai"
   # Exact-version pins for the docs-only Scalar reference (LCMS-1017), published 2026-10-07T23:3xZ.

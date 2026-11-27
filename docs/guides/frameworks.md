@@ -247,17 +247,22 @@ Content Layer, so pages use `getCollection` / `getEntry` / `render` and get the 
 store, schema validation and generated entry types. The notes below apply when you are calling the
 repositories directly instead.
 
-### Astro — use `contentia/compat`, not `contentia/core`
+### Astro — await tasks, collect streams
 
-`runTask` and `collectStream` must be imported from `contentia/compat`. The `contentia/core` subpath
-does not export them (this was a README bug fixed in PR #41).
+Repository methods return a task or a stream, and there is no helper to import for running them:
+`await` a task, and call `.collect()` on a stream (or iterate it with `for await`).
 
 ```ts
-// correct
-import { collectStream, runTask } from 'contentia/compat';
+const post = await documents.getDocument('posts/hello-world');
 
-// wrong — named exports do not exist here
-import { collectStream, runTask } from 'contentia/core';
+const { items } = await documents
+  .listRecords({
+    folder: 'posts',
+    depth: 1,
+    type: 'published',
+    pagination: { page: 1, perPage: 100 },
+  })
+  .collect();
 ```
 
 ### Next.js (App Router) — admin page must be a client component
@@ -441,12 +446,12 @@ level, not per-request:
 
 ```ts
 // src/lib/laika.ts
-import { contentiaApi } from '@contentia/server/api';
-import { CatalogAssetsRepository } from 'contentia/assets-catalog';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
 import { DecapCatalogProvider } from 'contentia/catalog-decap';
-import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
-import { FileSystemStorageRepository } from 'contentia/storage-fs';
-import { markdownSerializer } from 'contentia/storage-serializers-markdown';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
+import { markdownSerializer } from 'contentia/serializers/markdown';
+import { contentiaApi } from 'contentia/server/api';
+import { FileSystemStorageRepository } from 'contentia/storage/fs';
 import { resolve } from 'node:path';
 
 // Module-level singletons — initialized once, reused across all requests
@@ -482,10 +487,8 @@ SvelteKit has no `c.html()` equivalent for serving a raw admin shell. The correc
     const script = document.createElement('script');
     script.src = 'https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js';
     script.onload = async () => {
-      const { createLaikaBackend } = await import(
-        '@laikacms/decap-cms/backends/laika'
-      );
-      window.CMS.registerBackend('laika', createLaikaBackend());
+      const { createContentiaBackend } = await import('@contentia/decap');
+      window.CMS.registerBackend('contentia', createContentiaBackend());
       window.CMS.init({ config: { /* your decap config */ } });
     };
     document.head.appendChild(script);

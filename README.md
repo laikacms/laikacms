@@ -42,7 +42,7 @@ const laika = createEmbeddedLaika({
   basePath: '/api/decap',
   auth: { mode: 'dev' },
   decapConfig: {
-    backend: { name: 'laika', api_root: '/api/decap' },
+    backend: { name: 'contentia', api_root: '/api/decap' },
     collections: [/* ... */],
   },
 });
@@ -76,16 +76,24 @@ including serving the admin bundle.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-## Releasing
+## Versions and upgrades
 
-`@laikacms/server` and `laikacli` version independently through changesets. See
-[RELEASING.md](./RELEASING.md).
+`@laikacms/server` and `laikacli` follow semantic versioning, each on its own version line. A change
+that can break an app (a removed import path, a renamed option or command, a changed default) ships
+as a major release, or a minor one while a package is on `0.x`. Its changelog entry says what to
+change:
 
-```
-pnpm changeset
-pnpm changeset version
-pnpm release
-```
+- [`@laikacms/server` changelog](./packages/server/CHANGELOG.md)
+- [`laikacli` changelog](./apps/cli/CHANGELOG.md)
+
+This README and the guides follow the `develop` branch, which can be ahead of the latest release.
+The README on each package's npm page is the one that shipped with that version. `pnpm check:docs`
+checks every import path in the docs against the versions this repository installs.
+
+Laika CMS builds on Contentia, which is in alpha. Pin exact versions (`pnpm add -E`), commit your
+lockfile, and upgrade one package at a time with its changelog open.
+
+[RELEASING.md](./RELEASING.md) has the bump rules and the release steps.
 
 ## History
 

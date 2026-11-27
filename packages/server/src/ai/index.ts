@@ -19,7 +19,7 @@
  * import { anthropic } from '@laikacms/server/ai/providers';
  *
  * // authenticateAccessToken routes through the resolveBearer seam in
- * // laikacms/auth and forwards its scopes:
+ * // contentia/auth and forwards its scopes:
  * //   const ctx = await resolveBearer(token, { verifySessionToken, lookupPatByHash });
  * //   if (!ctx) throw new Error('Unauthorized');
  * //   return { ...ctx.user, scopes: ctx.scopes };

@@ -1,8 +1,9 @@
 # Self-Hosting Quickstart: FileSystem + Decap CMS
 
 This guide walks you through running Laika on a plain Node.js server using filesystem storage
-(`contentia/storage-fs`) and the Laika backend for Decap CMS (`@laikacms/server`). It is the
-simplest possible self-hosted setup — no cloud provider account required.
+(`contentia/storage/fs`) and the Decap CMS admin, connected by Contentia's Decap backend
+(`@contentia/decap`). It is the simplest possible self-hosted setup — no cloud provider account
+required.
 
 For a broader overview of the system see
 [architecture](https://contentia.dev/concepts/architecture).
@@ -20,31 +21,28 @@ For a broader overview of the system see
 
 ## 1. Install packages
 
-Install the Laika packages and a Node.js server runtime. Storage repos, document/asset repos, API
-factories, and serializers are all subpath exports of the single `contentia` package. The Decap
-integration lives in `@laikacms/server`:
+Install Contentia and a Node.js server runtime. Storage repos, document/asset repos, API factories,
+and serializers are all subpath exports of the single `contentia` package. The Decap admin
+(`@laikacms/decap-cms`) and its Contentia backend (`@contentia/decap`) are installed in §4:
 
 ```bash
 # npm — add hono explicitly: §4a's --legacy-peer-deps prunes auto-installed peers, and
 # @hono/node-server's type declarations import from hono (needed if you use server.ts).
-# Pin @hono/node-server to the major laikacms peer-depends on (currently ^2) — an
-# unpinned install can otherwise pull a newer major than laikacms supports and fail
-# with an ERESOLVE peer conflict before anything installs.
-npm install laikacms @laikacms/server '@hono/node-server@^2' hono
+npm install contentia@alpha '@hono/node-server@^2' hono
 
 # pnpm — hono for the same reason: pnpm satisfies @hono/node-server's peer internally, but does
 # not expose it at your project root, so a server.ts would not typecheck without it.
 # --allow-build: since v10 pnpm refuses to run dependency install scripts unless you allow them,
-# and exits non-zero when it skips any — without these flags this command fails outright with
-# ERR_PNPM_IGNORED_BUILDS (msgpackr-extract, and esbuild once §4a adds it).
+# and exits non-zero when it skips any. Nothing in this command has one; the grants are for the
+# admin packages §4a adds (esbuild, msgpackr-extract), which otherwise fail with
+# ERR_PNPM_IGNORED_BUILDS.
 pnpm add --allow-build=esbuild --allow-build=msgpackr-extract \
-  laikacms @laikacms/server '@hono/node-server@^2' hono
+  contentia@alpha '@hono/node-server@^2' hono
 ```
 
-> **Version pin:** `contentia` peer-depends on `@hono/node-server@^2.0.10` (see its `package.json`).
-> Pinning the major here keeps a bare `npm install`/`pnpm add` from picking up a future
-> `@hono/node-server` major before `contentia` declares support for it — check `contentia`'s
-> `peerDependencies` if you hit an ERESOLVE here.
+> **`@alpha`:** Contentia is in alpha and publishes under the `alpha` dist-tag. A bare `contentia`
+> installs npm's `latest`, which is an older placeholder release without the import paths used
+> below.
 
 > pnpm records the `--allow-build` grants in a `pnpm-workspace.yaml` it writes next to your
 > `package.json`, so you only pass the flags once. `pnpm approve-builds` is the interactive
@@ -53,26 +51,24 @@ pnpm add --allow-build=esbuild --allow-build=msgpackr-extract \
 | Package             | Purpose                                                                                                                                        |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `contentia`         | Core: storage repos, document/asset repos, API factories, serializers (subpaths).                                                              |
-| `@laikacms/server`  | Decap-compatible API server + Laika backend for the browser-side Decap CMS admin.                                                              |
 | `@hono/node-server` | Runs a Web-standard `fetch` handler on Node.js.                                                                                                |
 | `hono`              | Peer dependency of `@hono/node-server@2`. §4a's `--legacy-peer-deps` prunes npm's auto-installed copy; also needed to typecheck a `server.ts`. |
 
-> **Subpath exports:** the snippet below imports from `contentia/storage-fs`,
-> `contentia/documents-catalog`, `contentia/assets-catalog`, `contentia/catalog-convention`, and
-> `contentia/storage-serializers-json`. All of them come with `pnpm add laikacms`. See
+> **Subpath exports:** the snippet below imports from `contentia/storage/fs`,
+> `contentia/documents/catalog`, `contentia/assets/catalog`, `contentia/catalog-convention`, and
+> `contentia/serializers/json`. All of them come with `pnpm add contentia@alpha`. See
 > [Imports](https://contentia.dev/reference/imports) for every import path.
 
-> **Other formats:** swap `contentia/storage-serializers-json` for
-> `contentia/storage-serializers-yaml` if you prefer YAML files, and change `'json'` to `'yaml'` in
-> the snippet below.
+> **Other formats:** swap `contentia/serializers/json` for `contentia/serializers/yaml` if you
+> prefer YAML files, and change `'json'` to `'yaml'` in the snippet below.
 >
 > **Supported Decap collection formats:** the storage layer above ships serializers for JSON, YAML,
-> markdown-frontmatter, and raw text — but the bundled `@laikacms/server` Decap admin backend (§4)
-> currently only sends structured `content` to the documents API for collections with
-> **`format: json`**. Decap's default when a collection omits `format:` is markdown-frontmatter,
-> which this backend does not yet support — saving such an entry fails fast with a clear client-side
-> error rather than a raw file write. Always set `format: json` explicitly on every collection in
-> `admin/config.yml`, as the example in §4d does.
+> markdown-frontmatter, and raw text — but the Contentia Decap backend (§4) currently only sends
+> structured `content` to the documents API for collections with **`format: json`**. Decap's default
+> when a collection omits `format:` is markdown-frontmatter, which this backend does not yet support
+> — saving such an entry fails fast with a clear client-side error rather than a raw file write.
+> Always set `format: json` explicitly on every collection in `admin/config.yml`, as the example in
+> §4d does.
 
 ---
 
@@ -82,14 +78,14 @@ Create `server.mjs` (or `server.ts` if you have a TypeScript build step):
 
 ```js
 // server.mjs
-import { contentiaApi } from '@contentia/server/api';
 import { serve } from '@hono/node-server';
-import { CatalogAssetsRepository } from 'contentia/assets-catalog';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
 import { ConventionCatalogProvider } from 'contentia/catalog-convention';
-import { CatalogDocumentsRepository } from 'contentia/documents-catalog';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
 import { InProcessLockManager } from 'contentia/locks/in-process';
-import { FileSystemStorageRepository } from 'contentia/storage-fs';
-import { jsonSerializer } from 'contentia/storage-serializers-json';
+import { jsonSerializer } from 'contentia/serializers/json';
+import { contentiaApi } from 'contentia/server/api';
+import { FileSystemStorageRepository } from 'contentia/storage/fs';
 
 // Replace this with a real secret in production (e.g. from process.env).
 const DEV_TOKEN = 'dev-secret-change-me';
@@ -170,7 +166,7 @@ serve({ fetch: api.fetch, port: 3000 }, () => {
 > **Production auth:** the `authenticateAccessToken` callback above accepts a hard-coded dev token.
 > For production, replace it with a real validator (JWT verification, database session lookup, etc.)
 > or use the bundled
-> [`contentiaOauth2`](https://contentia.dev/reference/api/server/oauth2/functions/contentiaOauth2)
+> [`contentiaOauth2`](https://contentia.dev/reference/api/contentia/server/oauth2/functions/contentiaOauth2)
 > helper — see [Decap Integration](./auth).
 
 > **Other base paths:** if you mount behind a reverse proxy at a different prefix, change
@@ -204,7 +200,7 @@ curl http://localhost:3000/api/health
 ```
 
 You should receive a JSON response like `{"status":"ok","timestamp":"..."}`. This is the same
-endpoint the Decap `laika` backend pings to confirm the server is reachable.
+endpoint the Decap `contentia` backend pings to confirm the server is reachable.
 
 ---
 
@@ -212,11 +208,10 @@ endpoint the Decap `laika` backend pings to confirm the server is reachable.
 
 ### 4a. Install the Decap CMS app
 
-`@laikacms/server` was already installed in §1. Install the Decap CMS browser bundle — the
-`@laikacms/decap-cms` fork (its root export is the classic app bootstrap; it also provides the
-`lib/util`, `lib/auth`, `ui-default`, and `core` subpaths that the Laika backend imports at bundle
-time) — its required peer dependencies, and esbuild (used to compile the TypeScript entry file into
-a browser bundle):
+Install the Decap CMS browser bundle — the `@laikacms/decap-cms` fork (§4c boots its bare app,
+`laika-app/bare`; it also provides the `lib/backend` and `lib/util` subpaths that the Contentia
+backend builds on) — the backend itself (`@contentia/decap`), the required peer dependencies, and
+esbuild (used to compile the TypeScript entry file into a browser bundle):
 
 > **Version floor:** the range below keeps the solver off `@laikacms/decap-cms@4.0.2`, which was
 > published to npm with unresolved `catalog:` protocol specs in 97 of its 99 dependency entries and
@@ -230,10 +225,10 @@ a browser bundle):
 > deprecated on npm the floor can be dropped.
 
 ```bash
-npm install '@laikacms/decap-cms@^4.1.0' @emotion/react @emotion/styled
+npm install '@laikacms/decap-cms@^4.2.0' @contentia/decap@alpha @emotion/react @emotion/styled
 npm install --save-dev esbuild
 
-pnpm add '@laikacms/decap-cms@^4.1.0' @emotion/react @emotion/styled
+pnpm add '@laikacms/decap-cms@^4.2.0' @contentia/decap@alpha @emotion/react @emotion/styled
 pnpm add -D esbuild
 ```
 
@@ -241,9 +236,8 @@ pnpm add -D esbuild
 > recorded in `pnpm-workspace.yaml`. Without those grants `pnpm` exits with
 > `ERR_PNPM_IGNORED_BUILDS` and the install step fails.
 
-> The `laika` backend ships as `@laikacms/decap-cms/backends/laika` (a subpath of the
-> `@laikacms/decap-cms` package you just installed, not of `@laikacms/server`). Import
-> `createLaikaBackend` from there.
+> The backend ships as its own package, `@contentia/decap`, built against `@laikacms/decap-cms` 4.2
+> or later. Import `createContentiaBackend` from there.
 >
 > `@emotion/react` and `@emotion/styled` are required (non-optional) peer dependencies of
 > `@laikacms/decap-cms` — the admin shell is styled with Emotion. Without them the esbuild step will
@@ -279,23 +273,48 @@ The static file server needs an `index.html` to load your compiled bundle:
 
 ```typescript
 // admin/index.ts
-import { DecapCmsApp as CMS } from '@laikacms/decap-cms';
-import { createLaikaBackend } from '@laikacms/decap-cms/backends/laika';
+import { createContentiaBackend } from '@contentia/decap';
+import { jsonEntryCodec } from '@laikacms/decap-cms/entry-codecs/json';
+import { yamlEntryCodec } from '@laikacms/decap-cms/entry-codecs/yaml';
+import { markdownFormat } from '@laikacms/decap-cms/format-packs/markdown';
+import { CMS, init } from '@laikacms/decap-cms/laika-app/bare';
+import en from '@laikacms/decap-cms/locales/en';
+import {
+  passthroughSerializer,
+  Widget as RichtextWidget,
+} from '@laikacms/decap-cms/widgets/richtext';
+import StringWidget from '@laikacms/decap-cms/widgets/string';
+
+CMS.registerLocale('en', en);
 
 // No explicit documentsApiBaseUrl / assetsApiBaseUrl needed: the backend
 // derives both from base_url + api_root in config.yml (→ http://localhost:3000/api).
-const LaikaBackend = createLaikaBackend();
+CMS.registerBackend('contentia', createContentiaBackend());
 
-CMS.registerBackend('laika', LaikaBackend);
-CMS.init();
+// The bare app registers nothing by itself. Add the codecs (yaml to read config.yml,
+// json for the entries) and the widgets the collections in config.yml use.
+CMS.registerEntryCodec(yamlEntryCodec);
+CMS.registerEntryCodec(jsonEntryCodec);
+CMS.registerWidget(StringWidget.Widget());
+CMS.registerWidget({ ...RichtextWidget() });
+CMS.registerWidgetValueSerializer('richtext', passthroughSerializer);
+CMS.registerRichtextFormat(markdownFormat);
+
+init();
 ```
+
+> **Why the bare app:** the package's root export (`@laikacms/decap-cms`) mounts the admin as soon
+> as it is imported, so calling `init()` after it mounts a second time and the page crashes. It also
+> pulls in every widget, including the map widget and its `ol` peer. The bare app mounts only when
+> you call `init()` and bundles only what you register. `npx laikacli create` generates this file
+> for you from a list of widgets.
 
 ### 4d. Write the Decap config
 
 ```yaml
 # admin/config.yml
 backend:
-  name: laika
+  name: contentia
   base_url: http://localhost:3000
   api_root: /api
   # dev_token lets the Decap admin authenticate without an OAuth2 flow.
@@ -310,7 +329,7 @@ collections:
     label: Posts
     folder: posts
     create: true
-    format: json # required — the laika Decap backend only supports JSON-format collections today
+    format: json # required — the Contentia Decap backend only supports JSON-format collections today
     fields:
       - { name: title, label: Title, widget: string }
       - { name: body,  label: Body,  widget: richtext }
@@ -319,12 +338,12 @@ collections:
 > `widget: markdown` is deprecated (DCMS-483) in favour of `widget: richtext`; a back-compat alias
 > still resolves `markdown` fields with a runtime warning. Migration guide:
 > [breaking-changes-v4-beta.md](https://github.com/laikacms/decap-cms/blob/main/docs/contributing/decisions/breaking-changes-v4-beta.md)
-> in `contentia/decap-cms`.
+> in [laikacms/decap-cms](https://github.com/laikacms/decap-cms).
 
 > **`format: json` is required.** Omitting `format:` makes Decap default to markdown-frontmatter,
-> which the laika backend cannot yet persist (see the callout in §1). Saving an entry in such a
+> which the Contentia backend cannot yet persist (see the callout in §1). Saving an entry in such a
 > collection now fails with:
-> ``Laika backend currently only supports JSON-format collections; set
+> ``The Contentia backend currently only supports JSON-format collections; set
 > `format: json` on collection `<name>`.``
 
 > **`language` field in stored content:**
@@ -343,8 +362,8 @@ collections:
 
 The backend constructs its API URL as `base_url + api_root` → `http://localhost:3000/api`. All
 document, asset, storage, and health endpoints are served under that prefix by the
-[`contentiaApi`](https://contentia.dev/reference/api/server/api/functions/contentiaApi) server
-started in §2.
+[`contentiaApi`](https://contentia.dev/reference/api/contentia/server/api/functions/contentiaApi)
+server started in §2.
 
 The `dev_token` value is sent as a Bearer token by the Decap admin; the server's
 `authenticateAccessToken` callback checks it. **Never use a dev token in production** — replace it
@@ -371,12 +390,13 @@ npx esbuild admin/index.ts --bundle --outfile=admin/bundle.js --format=esm --pla
 npx serve admin/ -l 5000
 ```
 
-esbuild bundles `admin/index.ts` together with `@laikacms/decap-cms` and
-`@laikacms/decap-cms/backends/laika` into a single `admin/bundle.js` that the browser can load
-directly. The `-l 5000` flag pins `serve` to port 5000 — without it, `serve` defaults to port 3000
-and falls back to a random ephemeral port when the API already holds 3000, breaking the hardcoded
-CORS origin. The `serve` step then hosts `admin/index.html` (and `bundle.js`) at
-`http://localhost:5000`.
+esbuild bundles `admin/index.ts` together with `@laikacms/decap-cms` and `@contentia/decap` into a
+single `admin/bundle.js` that the browser can load directly. The `-l 5000` flag pins `serve` to port
+5000 — without it, `serve` defaults to port 3000 and falls back to a random ephemeral port when the
+API already holds 3000, breaking the hardcoded CORS origin. On macOS, port 5000 is usually taken by
+the AirPlay Receiver, and `serve` then picks a random port without failing: use another port (e.g.
+`-l 5050`) and put the same origin in the `cors.origins` list in `server.mjs`. The `serve` step then
+hosts `admin/index.html` (and `bundle.js`) at `http://localhost:5000`.
 
 Open `http://localhost:5000` (or wherever `serve` binds) to access the Decap CMS admin UI.
 
@@ -479,7 +499,7 @@ docker run -p 3000:3000 -v $(pwd)/content:/app/content laika-api
 ## Next steps
 
 - [Local Mode Dev Editing](./local-mode) — skip the separate API server in dev: mount the JSON:API
-  on the Vite dev server and use `resolveLaikaBackend` to switch automatically between local and
+  on the Vite dev server and use `resolveContentiaBackend` to switch automatically between local and
   remote
 - [Architecture](https://contentia.dev/concepts/architecture) — understand the layered design
 - [Decap Integration](./) — OAuth2, widgets, media library
