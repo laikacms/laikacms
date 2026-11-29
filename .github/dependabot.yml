@@ -1,0 +1,14 @@
+# Keeps the SHA pins (and their version comments) in .github/workflows current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Only propose releases that are a week old, so a compromised publish is
+    # usually caught and yanked before it reaches this repo.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
