@@ -1,4 +1,5 @@
 ---
+import { Announcement } from '../components/Announcement';
 import { Footer } from '../components/Footer';
 import { Nav } from '../components/Nav';
 import '../styles.css';
@@ -25,7 +26,7 @@ interface Props {
 const { title, description, article } = Astro.props.frontmatter;
 
 const DESCRIPTION = description
-  ?? 'Laika CMS is the Decap CMS distribution built on Contentia: the Decap editor, saving to any backend Contentia supports. MIT-licensed and self-hosted.';
+  ?? 'Laika CMS is an open-source headless CMS for any backend: it saves through Contentia to a folder, a Git repository, a database or any other backend Contentia supports. MIT-licensed and self-hosted.';
 
 /* Canonical and og:url follow the page being rendered; everything else in the
    head is the same on every page. */
@@ -48,9 +49,15 @@ const NAV = {
   cta: { label: 'Get started', href: '/docs/guides/quickstart-fs' },
 };
 
+/* The site-wide notice. It is left off the page it links to. */
+const ANNOUNCEMENT = {
+  text: 'Laika CMS and Contentia are now separate projects.',
+  link: { label: 'Read the announcement', href: '/blog/laika-cms-and-contentia' },
+};
+
 const FOOTER = {
   tagline:
-    'The Decap CMS distribution built on Contentia. MIT-licensed, self-hosted by default.',
+    'A headless CMS for any backend. MIT-licensed, self-hosted by default.',
   legal: 'MIT · © 2026 Laika contributors',
   columns: [
     {
@@ -95,7 +102,7 @@ const STRUCTURED_DATA = {
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Node, Cloudflare Workers, Browser',
       description:
-        'The Decap CMS distribution built on Contentia, saving to any backend Contentia supports.',
+        'An open-source headless CMS that saves to any backend Contentia supports.',
       url: 'https://laikacms.com/',
       license: 'https://opensource.org/licenses/MIT',
       softwareHelp: 'https://laikacms.com/docs/',
@@ -188,6 +195,7 @@ const STRUCTURED_DATA = {
   </head>
   <body>
     <div id="top">
+      {path !== ANNOUNCEMENT.link.href && <Announcement {...ANNOUNCEMENT} />}
       <Nav path={path} {...NAV} />
       <main class="min-h-[60vh]">
         <slot />

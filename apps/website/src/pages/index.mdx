@@ -1,6 +1,6 @@
 ---
 layout: ../layouts/Base.astro
-title: 'Laika CMS: Decap CMS on any backend'
+title: 'Laika CMS: a headless CMS for any backend'
 ---
 
 import { compare, heroCode } from '../data/laika';
@@ -21,25 +21,31 @@ import { PromiseGrid } from '../components/PromiseGrid';
     Contentia as content collections. The one island — `<CodePanel client:load>` —
     sits here because a client directive only works in an `.astro`/`.mdx` file.
     The backends themselves are Contentia's: link to contentia.dev/adapters, don't
-    list them here. */}
+    list them here.
+
+    Pass content data as named props, never as a lone spread (`<Compare {...compare} />`).
+    In dev, MDX then hands Astro the shared module-level object as the props, and
+    Astro's JSX renderer leaves a "tried" flag on it. On the next request that flag
+    makes it drop the React component and print `undefined` instead. */}
 
 <Hero
-  headline="Decap CMS,"
-  headlineAccent="on any backend."
+  headline="A headless CMS"
+  headlineAccent="for any backend."
   primaryCta={{ label: 'Get started', href: '/docs/guides/quickstart-fs' }}
   secondaryCta={{ label: 'View source', href: 'https://github.com/laikacms/laikacms' }}
   runtimesLabel="runs in"
   runtimes={['Node', 'Cloudflare Workers', 'Browser']}
 >
-  Laika CMS is a Decap CMS distribution. Your editors get the Decap admin, and every save goes
-  through [Contentia](https://contentia.dev/), so your content can live in a folder, a Git
-  repository, a database or [any other backend Contentia supports](https://contentia.dev/adapters/).
+  Laika CMS is an open-source headless CMS. Your editors get an admin with an editorial workflow,
+  previews and a media library, and every save goes through [Contentia](https://contentia.dev/), so
+  your content can live in a folder, a Git repository, a database or
+  [any other backend Contentia supports](https://contentia.dev/adapters/).
 
   <CodePanel client:load slot="panel" {...heroCode} />
 </Hero>
 
 <Features heading="Open source, on your own infrastructure.">
-  Laika is the editor and everything that puts it on your site: the Decap admin, a server to host it,
+  Laika is the editor and everything that puts it on your site: the admin, a server to host it,
   an AI assistant and starters for your framework. Storage is Contentia's job, so changing where the
   content lives is a configuration change, and the editor stays the same. Everything is MIT
   licensed and self-hosted.
@@ -50,9 +56,9 @@ import { PromiseGrid } from '../components/PromiseGrid';
       GitHub.
     </Pillar>
 
-    <Pillar icon="decap" title="The Decap editor">
-      Decap CMS is a React admin with an editorial workflow, previews and a media library. Laika ships
-      it as the `@laikacms/decap-cms` distribution, and upstream Decap works as well.
+    <Pillar icon="decap" title="The editor">
+      A React admin with an editorial workflow, previews and a media library, built on Decap CMS.
+      Upstream Decap works as well.
     </Pillar>
 
     <Pillar icon="swap" title="Any backend, through Contentia">
@@ -93,7 +99,7 @@ import { PromiseGrid } from '../components/PromiseGrid';
   </PillarGrid>
 </Features>
 
-<Compare {...compare} />
+<Compare heading={compare.heading} lead={compare.lead} columns={compare.columns} rivals={compare.rivals} />
 
 <Pledge heading="Open Source">
   Several well-known projects went fully commercial and later shut down, and the teams that built on

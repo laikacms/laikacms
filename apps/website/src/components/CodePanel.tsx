@@ -16,10 +16,12 @@ export interface CodePanelProps {
   tabs: CodeTab[];
 }
 
+// Idle and active are separate sets: two utilities for one property on the same element are settled
+// by stylesheet order, not by the order in `className`, so an override appended here would not win.
 const CHIP_BASE =
-  'font-mono text-xs text-code-dim bg-transparent border border-code-line rounded-[7px] py-[5px] px-[11px] cursor-pointer transition-[color,border-color,background] duration-150 hover:text-code-ink hover:border-code-hover';
-const CHIP_ACTIVE =
-  ' text-white bg-indigo border-[color-mix(in_oklab,var(--color-indigo),white_18%)] hover:text-white hover:border-[color-mix(in_oklab,var(--color-indigo),white_18%)]';
+  'font-mono text-xs border rounded-[7px] py-[5px] px-[11px] cursor-pointer transition-[color,border-color,background] duration-150';
+const CHIP_IDLE = ' text-code-dim bg-transparent border-code-line hover:text-code-ink hover:border-code-hover';
+const CHIP_ACTIVE = ' text-white bg-indigo border-[color-mix(in_oklab,var(--color-indigo),white_18%)]';
 
 const COPY_BTN =
   'inline-flex items-center gap-1.5 bg-transparent border border-code-line text-code-dim py-[5px] px-2.5 rounded-[7px] text-xs cursor-pointer transition-[color,border-color] duration-150 hover:text-code-ink hover:border-code-hover';
@@ -54,7 +56,8 @@ export function CodePanel({ tabs }: CodePanelProps) {
           {tabs.map((s, i) => (
             <button
               key={s.id}
-              className={CHIP_BASE + (i === active ? CHIP_ACTIVE : '')}
+              className={CHIP_BASE + (i === active ? CHIP_ACTIVE : CHIP_IDLE)}
+              aria-pressed={i === active}
               onClick={() => setActive(i)}
             >
               {s.label}
