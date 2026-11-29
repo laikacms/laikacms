@@ -14,14 +14,14 @@ import { blogCollections } from './decap-config.js';
  *   - Returns a fetch handler for the Decap JSON:API + auth endpoints
  *
  * Import `laika.documents` anywhere in SSR routes to read content without
- * going back through HTTP — use `runTask` / `collectStream` from laikacms/compat.
+ * going back through HTTP — `await` a task, or call `.collect()` on a stream.
  */
 export const laika = createEmbeddedLaika({
   contentDir: resolve(process.cwd(), 'content'),
   basePath: '/api/decap',
   auth: { mode: 'dev' },
   decapConfig: {
-    backend: { name: 'laika', api_root: '/api/decap' },
+    backend: { name: 'contentia', api_root: '/api/decap' },
     media_folder: 'uploads',
     public_folder: '/uploads',
     collections: blogCollections,

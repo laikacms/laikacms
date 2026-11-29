@@ -1,22 +1,21 @@
 /**
  * Node.js-only helper that wires a complete Decap CMS backend from a single
- * options object. Not compatible with edge runtimes — use `laikaApi` directly
- * from `@laikacms/server/api` for Cloudflare Workers / Deno Deploy.
+ * options object. Not compatible with edge runtimes — use `contentiaApi` directly
+ * from `contentia/server/api` for Cloudflare Workers / Deno Deploy.
  */
-import { CatalogAssetsRepository } from 'laikacms/assets-catalog';
-import { DecapCatalogProvider } from 'laikacms/catalog-decap';
-import { runTask } from 'laikacms/compat';
-import { CatalogDocumentsRepository } from 'laikacms/documents-catalog';
-import { FileSystemStorageRepository } from 'laikacms/storage-fs';
-import { jsonSerializer } from 'laikacms/storage-serializers-json';
-import { markdownSerializer } from 'laikacms/storage-serializers-markdown';
-import { rawSerializer } from 'laikacms/storage-serializers-raw';
-import { yamlSerializer } from 'laikacms/storage-serializers-yaml';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
+import { DecapCatalogProvider } from 'contentia/catalog-decap';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
+import { jsonSerializer } from 'contentia/serializers/json';
+import { markdownSerializer } from 'contentia/serializers/markdown';
+import { rawSerializer } from 'contentia/serializers/raw';
+import { yamlSerializer } from 'contentia/serializers/yaml';
+import { FileSystemStorageRepository } from 'contentia/storage/fs';
 
-import { laikaApi } from '../api/index.js';
-import type { LaikaApi, User } from '../api/index.js';
+import { contentiaApi } from 'contentia/server/api';
+import type { ContentiaApi, User } from 'contentia/server/api';
 
-export { LaikaApi };
+export { ContentiaApi };
 
 /** Bearer token used in dev mode when no `devToken` override is supplied. */
 export const DEFAULT_DEV_TOKEN = 'dev-local-laika-token';
@@ -122,7 +121,7 @@ export function createEmbeddedLaika(options: EmbeddedLaikaOptions): EmbeddedLaik
     })
     : auth.authenticate;
 
-  const api: LaikaApi = laikaApi({
+  const api: ContentiaApi = contentiaApi({
     documents,
     storage,
     assets,
@@ -136,17 +135,15 @@ export function createEmbeddedLaika(options: EmbeddedLaikaOptions): EmbeddedLaik
   // to ensureReady() and fetch() await the same settled promise.
   const readyPromise: Promise<void> = (async () => {
     try {
-      await runTask(storage.getObject('config.yml'));
+      await storage.getObject('config.yml');
     } catch {
       try {
-        await runTask(
-          storage.createOrUpdateObject({
-            key: 'config.yml',
-            type: 'object',
-            content: decapConfig,
-            metadata: { extension: 'yml' },
-          }),
-        );
+        await storage.createOrUpdateObject({
+          key: 'config.yml',
+          type: 'object',
+          content: decapConfig,
+          metadata: { extension: 'yml' },
+        });
       } catch (err) {
         console.error('[createEmbeddedLaika] failed to seed config.yml:', err);
       }

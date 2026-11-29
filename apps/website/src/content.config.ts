@@ -17,17 +17,14 @@
  * loaded, so a draft never reaches the built site. Their frontmatter has a
  * fixed shape, so it gets a real schema rather than an inferred one.
  */
-import { documentsLoader, objectsLoader } from '@laikacms/astro/loader';
+import { documentsLoader, objectsLoader } from '@contentia/astro/loader';
 import { defineCollection, z } from 'astro:content';
 
 const dir = 'content';
 
 export const collections = {
-  backends: defineCollection({
-    loader: objectsLoader({ dir, defaultExtension: 'yaml', select: { folder: 'backends' }, z }),
-  }),
-  codeSwap: defineCollection({
-    loader: objectsLoader({ dir, defaultExtension: 'yaml', select: { folder: 'code-swap' }, z }),
+  heroCode: defineCollection({
+    loader: objectsLoader({ dir, defaultExtension: 'yaml', select: { folder: 'hero-code' }, z }),
   }),
   compare: defineCollection({
     loader: objectsLoader({ dir, defaultExtension: 'yaml', select: { folder: 'compare' }, z }),

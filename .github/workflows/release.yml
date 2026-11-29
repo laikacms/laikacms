@@ -5,8 +5,8 @@ name: Release
 # with `npm audit signatures`. `changeset publish` skips versions that are
 # already on npm, so a push to main without a version bump publishes nothing.
 #
-# Nothing is published unless the checks pass: the same format, lint,
-# typecheck, test and CLI smoke checks the husky hooks run, plus a gitleaks
+# Nothing is published unless the checks pass: the same format, lint, Effect,
+# typecheck, doc-import, test and CLI smoke checks the husky hooks run, plus a gitleaks
 # scan of everything reachable from main. They run only here, on main, to keep
 # Actions minutes down; develop relies on the hooks. A manual run on any other
 # branch runs the checks and skips the publish.
@@ -82,8 +82,12 @@ jobs:
         run: pnpm format:check
       - name: Lint
         run: pnpm lint
+      - name: Effect in sync with Contentia
+        run: pnpm check:effect
       - name: Typecheck
         run: pnpm typecheck
+      - name: Doc imports
+        run: pnpm check:docs
       - name: Test
         run: pnpm test -- --passWithNoTests
       - name: CLI tarball smoke test

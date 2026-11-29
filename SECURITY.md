@@ -4,28 +4,23 @@
 
 Email [security@laikacms.com](mailto:security@laikacms.com). Do not use public issues.
 
-## Packages
+## Scope
 
-### `@laikacms/crypto`
+This repository ships `@laikacms/server` (`embedded`, `ai`), `laikacli` and the starters. The
+security-relevant building blocks they rely on are Contentia's and are reported to Contentia:
 
-- Argon2id password hashing
-- Constant-time comparison
-- Secure random generation
+- `contentia/server/oauth2`: the OAuth 2.0 authorization server (PKCE, passkeys, TOTP, email).
+- `contentia/crypto`: Argon2id password hashing, constant-time comparison, secure random.
+- `contentia/file-sanitizer` and `contentia/sanitizer`: upload and HTML sanitization.
 
-### `@laikacms/decap-oauth2`
+See
+[contentia-dev/contentia/SECURITY.md](https://github.com/contentia-dev/contentia/blob/develop/SECURITY.md).
 
-> [!WARNING]
-> Provided "as is" without warranty. Review the implementation and conduct your own security audits
-> before production use.
+### `@laikacms/server/embedded`
 
-### `@laikacms/file-sanitizer`
-
-> [!CAUTION] **Best-effort sanitization only.** Will not stop determined attackers. Use additional
-> measures: isolated storage, antivirus scanning, CDN delivery.
-
-### `@laikacms/sanitizer`
-
-HTML/input sanitization for XSS prevention.
+> [!WARNING] `auth: { mode: 'dev' }` accepts a single shared bearer token. It is for local
+> development only. Use `mode: 'token'` with a real `authenticate` callback before exposing the
+> backend to a network.
 
 ## Deployment
 

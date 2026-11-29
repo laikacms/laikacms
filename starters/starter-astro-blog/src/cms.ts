@@ -10,7 +10,8 @@ import './prism-global.js';
 import { CMS, init } from '@laikacms/decap-cms/laika-app/bare';
 import en from '@laikacms/decap-cms/locales/en';
 
-import createLaikaBackend from '@laikacms/decap-cms/backends/laika';
+import { createContentiaBackend } from '@contentia/decap';
+import { jsonEntryCodec } from '@laikacms/decap-cms/entry-codecs/json';
 import DecapCmsWidgetString from '@laikacms/decap-cms/widgets/string';
 import DecapCmsWidgetDatetime from '@laikacms/decap-cms/widgets/datetime';
 import { markdownFormat } from '@laikacms/decap-cms/format-packs/markdown';
@@ -18,7 +19,10 @@ import { passthroughSerializer, Widget as RichtextWidget } from '@laikacms/decap
 
 CMS.registerLocale('en', en);
 
-CMS.registerBackend('laika', createLaikaBackend());
+CMS.registerBackend('contentia', createContentiaBackend());
+// The Contentia backend stores entries as JSON objects (collections set `format: 'json'`).
+// The bare app registers no entry codec, and without this one saving an entry is blocked.
+CMS.registerEntryCodec(jsonEntryCodec);
 
 CMS.registerWidget(DecapCmsWidgetString.Widget());
 CMS.registerWidget(DecapCmsWidgetDatetime.Widget());

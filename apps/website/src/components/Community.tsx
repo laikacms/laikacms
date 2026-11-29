@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Children, isValidElement } from 'react';
 
-import { Backends } from './Backends';
 import { IconArrow, IconArrowUpRight, IconBolt, IconGitHub, IconPlug } from './icons';
 
 const ICONS = { github: IconGitHub, plug: IconPlug, arrow: IconArrow, bolt: IconBolt };
@@ -55,8 +54,6 @@ export function Community({ heading, involveHeading, children }: CommunityProps)
         <div className="prose [&>p]:mt-[22px] [&>p]:text-[clamp(17px,1.5vw,20px)] [&>p]:text-ink-2 [&>p]:max-w-[56ch] [&>p]:leading-[1.55]">
           {prose}
         </div>
-
-        <Backends />
 
         <div className="mt-16 pt-11 border-t border-hairline">
           <h3 className="font-display font-semibold text-2xl tracking-[-0.02em] leading-[1.05]">

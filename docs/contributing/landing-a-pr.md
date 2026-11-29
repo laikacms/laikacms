@@ -22,7 +22,7 @@ subpath you changed (`assets-catalog`, `quickstart-fs-decap`, …).
 
 ## Changesets
 
-If your change affects a published package's behavior (`laikacms` or `@laikacms/server`), add a
+If your change affects a published package's behavior (`@laikacms/server` or `laikacli`), add a
 changeset:
 
 ```bash

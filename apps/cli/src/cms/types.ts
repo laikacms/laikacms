@@ -45,7 +45,7 @@ export interface CmsConfigDiscovery {
 }
 
 /**
- * A CMS whose collection config lives in a file that `laika local generate`
+ * A CMS whose collection config lives in a file that `laika generate`
  * can turn into a typed TypeScript module. Adapters whose config is authored
  * in TypeScript to begin with leave `CmsAdapter.config` undefined.
  */

@@ -15,7 +15,6 @@
 import path from 'node:path';
 
 import express from 'express';
-import { collectStream, runTask } from 'laikacms/compat';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { laika } from './laika.js';
@@ -57,14 +56,12 @@ app.all('/api/decap/*path', async (req, res) => {
 });
 
 app.get('/', async (_req, res) => {
-  const { items } = await collectStream(
-    laika.documents.listRecords({
+  const { items } = await     laika.documents.listRecords({
       pagination: { page: 1, perPage: 100 },
       folder: 'posts',
       depth: 1,
       type: 'published',
-    }),
-  );
+    }).collect();
   const posts = items
     .filter(r => r.type === 'published')
     .sort((a, b) => {
@@ -81,7 +78,7 @@ app.get('/blog/:slug', async (req, res) => {
   const { slug } = req.params;
   let post: PostContent;
   try {
-    const doc = await runTask(laika.documents.getDocument(`posts/${slug}`));
+    const doc = await laika.documents.getDocument(`posts/${slug}`);
     post = doc.content as PostContent;
   } catch {
     res.status(404);

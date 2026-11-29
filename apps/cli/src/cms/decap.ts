@@ -26,10 +26,13 @@ const PACKAGE_NAME = '@laikacms/decap-cms';
 const ADAPTER_NAME = 'decap';
 
 interface BackendSpec extends CmsExtension {
-  /** Subpath under `@laikacms/decap-cms/backends/`. */
+  /** Subpath under `@laikacms/decap-cms/backends/`; empty for a backend from another package. */
   subpath: string;
   importLine: string;
   registerLine: string;
+  /** Imports and registrations the backend cannot work without, emitted right after it. */
+  requiredImportLines?: readonly string[];
+  requiredRegisterLines?: readonly string[];
 }
 
 const backend = (
@@ -47,11 +50,19 @@ const backend = (
 
 const BACKENDS: readonly BackendSpec[] = [
   {
-    name: 'laika',
-    subpath: 'laika',
-    importLine: `import createLaikaBackend from '${PACKAGE_NAME}/backends/laika';`,
-    registerLine: `CMS.registerBackend('laika', createLaikaBackend());`,
-    description: 'LaikaCMS backend (decap-api proxy) — the default',
+    // Not a fork subpath: Contentia ships its Decap backend as its own package, which every
+    // starter already depends on.
+    name: 'contentia',
+    subpath: '',
+    importLine: `import { createContentiaBackend } from '@contentia/decap';`,
+    registerLine: `CMS.registerBackend('contentia', createContentiaBackend());`,
+    requiredImportLines: [`import { jsonEntryCodec } from '${PACKAGE_NAME}/entry-codecs/json';`],
+    requiredRegisterLines: [
+      `// The Contentia backend stores entries as JSON objects (collections set \`format: 'json'\`).`,
+      `// The bare app registers no entry codec, and without this one saving an entry is blocked.`,
+      `CMS.registerEntryCodec(jsonEntryCodec);`,
+    ],
+    description: 'Contentia API backend (@contentia/decap) — the default',
   },
   backend('github', 'github', 'GitHubBackend', 'GitHub repository storage'),
   backend('gitlab', 'gitlab', 'GitLabBackend', 'GitLab repository storage'),
@@ -172,11 +183,12 @@ const LOCALES: readonly string[] = [
 
 /**
  * What a starter needs when the user skips the wizard: the blog collections'
- * widgets on the laika backend — which stores entries as JSON, so no codecs.
+ * widgets on the Contentia backend — which brings the JSON entry codec it needs, so no
+ * extra codecs.
  */
 const DEFAULT_SELECTION: CmsSelection = {
   adapter: ADAPTER_NAME,
-  backends: ['laika'],
+  backends: ['contentia'],
   widgets: ['string', 'datetime', 'richtext'],
   codecs: [],
   locales: [],
@@ -199,7 +211,8 @@ function extensionSubpaths(selection: CmsSelection): string[] {
   validate('backends', selection.backends, BACKENDS.map(item => item.name));
   validate('widgets', selection.widgets, WIDGETS.map(item => item.name));
   const importLines = [
-    ...BACKENDS.filter(item => selection.backends.includes(item.name)).map(item => item.importLine),
+    ...BACKENDS.filter(item => selection.backends.includes(item.name))
+      .flatMap(item => [item.importLine, ...(item.requiredImportLines ?? [])]),
     ...WIDGETS.filter(item => selection.widgets.includes(item.name)).flatMap(item => item.importLines),
     ...selection.locales.map(locale => `import ${locale} from '${PACKAGE_NAME}/locales/${locale}';`),
   ];
@@ -237,13 +250,13 @@ function generateModule(selection: CmsSelection): string {
     ' */',
     ...BASE_IMPORT_LINES,
     '',
-    ...backends.map(b => b.importLine),
+    ...backends.flatMap(b => [b.importLine, ...(b.requiredImportLines ?? [])]),
     ...widgets.flatMap(w => w.importLines),
     ...locales.map(l => `import ${l} from '${PACKAGE_NAME}/locales/${l}';`),
     '',
     `CMS.registerLocale('en', en);`,
     '',
-    ...backends.map(b => b.registerLine),
+    ...backends.flatMap(b => [b.registerLine, ...(b.requiredRegisterLines ?? [])]),
     '',
     ...widgets.flatMap(w => w.registerLines),
   ];

@@ -85,12 +85,12 @@
   border-radius: 50%;
 }
 
-.laika-accent {
+.contentia-accent {
   color: var(--vp-c-brand-1);
 }
 
 /* Intro heading: neutral "Welcome to", brand-coloured "Laika". */
-.vp-doc h1 .laika-accent {
+.vp-doc h1 .contentia-accent {
   color: var(--vp-c-brand-1);
 }
 

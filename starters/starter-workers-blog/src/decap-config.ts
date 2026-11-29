@@ -26,7 +26,7 @@ export const blogCollections = [
 /** Full Decap config — passed to laika on the server and to CMS.init() in the browser. */
 export const decapConfig = {
   backend: {
-    name: 'laika',
+    name: 'contentia',
     base_url: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000',
     api_root: '/api/decap',
     dev_token: 'dev-local-laika-token',

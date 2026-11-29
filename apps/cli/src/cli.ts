@@ -1,37 +1,18 @@
 #!/usr/bin/env node
 import { NodeRuntime, NodeServices } from '@effect/platform-node';
+import { Command } from 'effect/cli';
 import * as Effect from 'effect/Effect';
-import { Command } from 'effect/unstable/cli';
 
 import packageJson from '../package.json' with { type: 'json' };
-import {
-  makeCreateCommand,
-  makeGenerateCommand,
-  makeListBackendsCommand,
-  makeMigrateCommand,
-  makeServeCommand,
-} from './commands.js';
+import { makeCreateCommand, makeGenerateCommand } from './commands.js';
 
-// Everything local-dev lives under the `local` namespace: `laika local serve`,
-// `laika local generate`, … — leaving the top level free for future
-// non-local commands (deploy, login, …). The package ships two bins for the
-// same entry: `laikacli` (canonical, matches the npm name so `npx laikacli`
-// resolves) and `laika` (short alias for installed use).
-const localCommand = Command.make('local').pipe(
-  Command.withDescription(
-    'Local-file dev tooling: storage server (`serve`), config codegen (`generate`), and repository migrations (`migrate`).',
-  ),
-  Command.withSubcommands([
-    makeServeCommand('serve', 'laika local'),
-    makeGenerateCommand('generate', 'laika local'),
-    makeMigrateCommand('migrate', 'laika local'),
-    makeListBackendsCommand(),
-  ]),
-);
-
+// Two commands: `laika create` scaffolds a Laika CMS app from a starter, and
+// `laika generate` turns the Decap config into a typed TypeScript module.
+// Generic content tooling (local storage server, migrations, backend drivers)
+// lives in Contentia's CLI: `npx @contentia/cli`.
 const command = Command.make('laikacli').pipe(
   Command.withDescription('The Laika CMS CLI.'),
-  Command.withSubcommands([makeCreateCommand(), localCommand]),
+  Command.withSubcommands([makeCreateCommand(), makeGenerateCommand('generate', 'laika')]),
 );
 
 const program = Command.run(command, { version: packageJson.version }).pipe(

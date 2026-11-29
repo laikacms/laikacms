@@ -1,7 +1,7 @@
-# Laika
+# Laika CMS
 
 <p align="center">
-  <strong>A modular, runtime-agnostic content API</strong>
+  <strong>The opinionated, self-hosted Decap CMS distribution on top of the Contentia content API</strong>
 </p>
 
 <p align="center">
@@ -9,101 +9,91 @@
   <a href="https://github.com/laikacms/laikacms/pulse"><img src="https://img.shields.io/github/commit-activity/m/laikacms/laikacms/develop" alt="Commit Activity"></a>
   <a href="https://github.com/laikacms/laikacms/commits/develop"><img src="https://img.shields.io/github/last-commit/laikacms/laikacms/develop" alt="Last Commit"></a>
 </p>
-<p align="center">
-  <img src="https://img.shields.io/badge/node-24.x-brightgreen" alt="Node.js">
-  <img src="https://img.shields.io/badge/pnpm-10.4.1-orange" alt="pnpm">
-  <a href="https://github.com/laikacms/laikacms/network/dependencies"><img src="https://img.shields.io/librariesio/github/laikacms/laikacms" alt="Dependencies"></a>
-</p>
 
 ---
 
-One content API over any storage backend. Use it with [Decap CMS](https://decapcms.org/) or your own
-UI, and swap storage backends without rewriting code.
+Laika CMS is three repositories working together:
+
+| Piece                       | Repository                                                            | Packages                                     |
+| --------------------------- | --------------------------------------------------------------------- | -------------------------------------------- |
+| The admin UI (Decap fork)   | [laikacms/decap-cms](https://github.com/laikacms/decap-cms)           | `@laikacms/decap-cms`                        |
+| The content API             | [contentia-dev/contentia](https://github.com/contentia-dev/contentia) | `contentia`, `@contentia/*`                  |
+| The opinionated glue (here) | [laikacms/laikacms](https://github.com/laikacms/laikacms)             | `@laikacms/server`, `laikacli`, the starters |
+
+This repository holds only what is specific to Laika CMS as a product. Anything generic about
+content, storage, the JSON:API, authentication or framework integrations lives in Contentia and is
+consumed here as published packages.
 
 ## Quick Start
 
 ```bash
-pnpm add laikacms
+npx laikacli create
 ```
 
-```typescript
-import { allowAll } from 'laikacms/json-api';
-import { buildJsonApi } from 'laikacms/storage-api';
-import { FileSystemStorageRepository } from 'laikacms/storage-fs';
-import { rawSerializer } from 'laikacms/storage-serializers-raw';
-
-const repo = new FileSystemStorageRepository('./content', { md: rawSerializer }, 'md');
-// `allowAll` = "this surface is intentionally open". Swap it for a real policy
-// (or use `laikaApi`) before this is reachable from an untrusted network.
-const api = buildJsonApi({ repo, authorize: allowAll });
-
-export default { fetch: api.fetch };
-```
-
-> **⚠️ You must state a policy** — `buildJsonApi` requires an `authorize` callback; there is no
-> implicit default. It is invoked per action with the action's args + the `Request`, and returns
-> `true`/`false`/a `LaikaError`. `allowAll` above is the explicit opt-out for a surface you know is
-> unreachable by untrusted callers. `authorize` decides _what_ a caller may do — it does not
-> authenticate them; use `laikaApi` for built-in Bearer auth. See
-> [Getting Started](./docs/guides/getting-started.md) for both.
-
-## Cloudflare Workers
+The wizard copies a starter, asks which Decap backends, widgets and locales the admin should load,
+and writes the app's `src/cms.ts`. Or wire the embedded backend by hand:
 
 ```typescript
-import { buildJsonApi } from 'laikacms/storage-api';
-import { R2StorageRepository } from 'laikacms/storage-r2';
-import { rawSerializer } from 'laikacms/storage-serializers-raw';
+import { createEmbeddedLaika } from '@laikacms/server/embedded';
+import { resolve } from 'node:path';
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const repo = new R2StorageRepository(env.CONTENT_BUCKET, { md: rawSerializer }, 'md');
-    return buildJsonApi({ repo, authorize: allowAll }).fetch(request);
+const laika = createEmbeddedLaika({
+  contentDir: resolve(process.cwd(), 'content'),
+  basePath: '/api/decap',
+  auth: { mode: 'dev' },
+  decapConfig: {
+    backend: { name: 'contentia', api_root: '/api/decap' },
+    collections: [/* ... */],
   },
-};
+});
+
+await laika.ensureReady();
+export default { fetch: laika.fetch };
 ```
 
-## Packages
+See the [Self-Hosting Quickstart](./docs/guides/quickstart-fs.md) for the complete walkthrough,
+including serving the admin bundle.
 
-This repository carries the two core packages. The storage/asset adapters (`@laikacms/aws`,
-`@laikacms/github`, …), `laikacli`, `@laikacms/git-gateway`, the `portable-text-*` mappers, and the
-example apps were moved out into their own repositories in June 2026 — see
-[Imports](./docs/reference/imports.md) for how to install each one.
+## What is in this repo
 
-| Package            | Description                                                                                                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `laikacms`         | Core domain, APIs, default implementations, serializers, shared utilities (subpath exports: `laikacms/storage-api`, `laikacms/storage-fs`, `laikacms/storage-r2`, `laikacms/core`, …) |
-| `@laikacms/server` | Decap CMS integrations: backend, OAuth2, widgets, server adapters.                                                                                                                    |
-
-See [docs/reference/imports.md](./docs/reference/imports.md) for every import path and its install
-command, including the packages that now live in separate repositories.
+| Path              | What it is                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| `packages/server` | `@laikacms/server`: `embedded` (all-in-one filesystem backend) and `ai` (editor assistant server) |
+| `apps/cli`        | `laikacli`: `laika create` (scaffold from a starter) and `laika generate` (typed Decap config)    |
+| `starters/`       | The six download-and-go starters the wizard copies from                                           |
+| `docs/`           | The guides served at laikacms.com/docs                                                            |
+| `apps/website`    | The marketing site at laikacms.com                                                                |
 
 ## Documentation
 
 - **[LLM-GUIDE.md](./LLM-GUIDE.md) — start here if you're an LLM/agent or want the 5-minute
   version**
-- [Getting Started](./docs/guides/getting-started.md)
-- [Architecture](./docs/concepts/architecture.md)
-- [API Reference](./docs/reference/json-api/index.md)
-- [Decap Integration](./docs/guides/decap/index.md)
-- [Deployment](./docs/guides/deployment.md)
-- [Imports](./docs/reference/imports.md)
+- [Guides](./docs/guides/index.md): quickstart, standalone Worker, admin shell, auth, widgets, AI
+- [Starter templates](./docs/contributing/starters.md)
+- [Contentia docs](https://contentia.dev/) for the content API itself
 
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-## Releasing
+## Versions and upgrades
 
-The two core packages (`laikacms`, `@laikacms/server`) are released together at the same version
-(changesets `fixed` group). Internal `workspace:*` references are pinned to the exact version on
-publish. Packages that were moved out of this repo (the adapters, `laikacli`,
-`@laikacms/git-gateway`, …) are now released from their own repositories.
+`@laikacms/server` and `laikacli` follow semantic versioning, each on its own version line. A change
+that can break an app (a removed import path, a renamed option or command, a changed default) ships
+as a major release, or a minor one while a package is on `0.x`. Its changelog entry says what to
+change:
 
-```
-pnpm changeset
-pnpm changeset version
-pnpm changeset publish
-```
+- [`@laikacms/server` changelog](./packages/server/CHANGELOG.md)
+- [`laikacli` changelog](./apps/cli/CHANGELOG.md)
+
+This README and the guides follow the `develop` branch, which can be ahead of the latest release.
+The README on each package's npm page is the one that shipped with that version. `pnpm check:docs`
+checks every import path in the docs against the versions this repository installs.
+
+Laika CMS builds on Contentia, which is in alpha. Pin exact versions (`pnpm add -E`), commit your
+lockfile, and upgrade one package at a time with its changelog open.
+
+[RELEASING.md](./RELEASING.md) has the bump rules and the release steps.
 
 ## History
 
@@ -117,27 +107,8 @@ maintenance of the monorepo caught up with me, together with the technical debt 
 mistakes and bad assumptions. Trimming it further would have destroyed the mechanics that made it
 worth using.
 
-### Claude
-
-Without a team or a big budget, I could not have turned these ideas into a useful library. Claude
-made that possible. It allowed me to build a large project from one mental model instead of
-splitting it across a team, which I believe has led to an amazing result. Some parts of Laika may
-look strange at first. They have been designed, created, discarded, and rebuilt repeatedly until the
-core became truly headless, backend-agnostic, and modular.
-
-Claude made it possible to revive the project and fix the assumptions that stopped the earlier
-version from shipping.
-
-This matters more now than it did then, and it is becoming more relevant. Writing code is cheaper,
-and LLMs need homogeneous access to information from different sources. Laika is more than a CMS
-core: it is a protocol for making content from those sources addressable through one surface.
-
-If you do not trust AI-assisted code, don't use Laika for now. I am choosing highly creative and
-fast growth over stability at this stage. Stability will come from production use, open-source
-contributions, sponsorship, and the commercial success of projects using Laika.
-
-Read the [roadmap](./ROADMAP.md), [security policy](./SECURITY.md),
-[changelog](./docs/CHANGELOG.md), and [contribution guide](./CONTRIBUTING.md) before adopting it.
+In 2026 the content API became its own project, [Contentia](https://contentia.dev), and Laika CMS
+became what it always wanted to be: the opinionated CMS on top of it.
 
 ## License
 

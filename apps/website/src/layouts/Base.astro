@@ -1,4 +1,5 @@
 ---
+import { Announcement } from '../components/Announcement';
 import { Footer } from '../components/Footer';
 import { Nav } from '../components/Nav';
 import '../styles.css';
@@ -25,7 +26,7 @@ interface Props {
 const { title, description, article } = Astro.props.frontmatter;
 
 const DESCRIPTION = description
-  ?? 'Modular, runtime-agnostic, open-source CMS. One content interface across 40+ swappable storage backends. MIT-licensed and self-hostable.';
+  ?? 'Laika CMS is an open-source headless CMS for any backend: it saves through Contentia to a folder, a Git repository, a database or any other backend Contentia supports. MIT-licensed and self-hosted.';
 
 /* Canonical and og:url follow the page being rendered; everything else in the
    head is the same on every page. */
@@ -45,12 +46,18 @@ const NAV = {
   ],
   githubLabel: 'GitHub',
   githubHref: 'https://github.com/laikacms/laikacms',
-  cta: { label: 'Get started', href: '/docs/guides/getting-started' },
+  cta: { label: 'Get started', href: '/docs/guides/quickstart-fs' },
+};
+
+/* The site-wide notice. It is left off the page it links to. */
+const ANNOUNCEMENT = {
+  text: 'Laika CMS and Contentia are now separate projects.',
+  link: { label: 'Read the announcement', href: '/blog/laika-cms-and-contentia' },
 };
 
 const FOOTER = {
   tagline:
-    'An MIT-licensed content API for any backend. Self-hosted by default.',
+    'A headless CMS for any backend. MIT-licensed, self-hosted by default.',
   legal: 'MIT · © 2026 Laika contributors',
   columns: [
     {
@@ -66,10 +73,10 @@ const FOOTER = {
     {
       heading: 'Docs',
       links: [
-        { label: 'Getting Started', href: '/docs/guides/getting-started' },
-        { label: 'Architecture', href: '/docs/concepts/architecture' },
-        { label: 'API Reference', href: '/docs/reference/json-api/' },
-        { label: 'Imports', href: '/docs/reference/imports' },
+        { label: 'Quickstart', href: '/docs/guides/quickstart-fs' },
+        { label: 'Guides', href: '/docs/guides/' },
+        { label: 'Starters', href: '/docs/contributing/starters' },
+        { label: 'Contentia docs', href: 'https://contentia.dev/' },
       ],
     },
     {
@@ -93,9 +100,9 @@ const STRUCTURED_DATA = {
       '@type': 'SoftwareApplication',
       name: 'Laika',
       applicationCategory: 'DeveloperApplication',
-      operatingSystem: 'Node, Bun, Deno, Cloudflare Workers, Browser',
+      operatingSystem: 'Node, Cloudflare Workers, Browser',
       description:
-        'Modular, runtime-agnostic, open-source CMS. One content interface across 40+ swappable storage backends.',
+        'An open-source headless CMS that saves to any backend Contentia supports.',
       url: 'https://laikacms.com/',
       license: 'https://opensource.org/licenses/MIT',
       softwareHelp: 'https://laikacms.com/docs/',
@@ -137,7 +144,7 @@ const STRUCTURED_DATA = {
     <meta
       name="description"
       content={description
-      ?? 'Laika is a modular, runtime-agnostic, open-source CMS. One content interface across 40+ swappable storage backends. MIT-licensed and self-hostable.'}
+      ?? DESCRIPTION}
     />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content="index, follow" />
@@ -163,7 +170,7 @@ const STRUCTURED_DATA = {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Laika: one content API, 40+ swappable backends." />
+    <meta property="og:image:alt" content="Laika CMS" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X card -->
@@ -171,7 +178,7 @@ const STRUCTURED_DATA = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={DESCRIPTION} />
     <meta name="twitter:image" content="https://laikacms.com/assets/og-image.png" />
-    <meta name="twitter:image:alt" content="Laika: one content API, 40+ swappable backends." />
+    <meta name="twitter:image:alt" content="Laika CMS" />
 
     <link rel="alternate" type="application/rss+xml" title="Laika blog" href="/blog/rss.xml" />
     <link rel="icon" href="/assets/laika-icon.png" />
@@ -188,6 +195,7 @@ const STRUCTURED_DATA = {
   </head>
   <body>
     <div id="top">
+      {path !== ANNOUNCEMENT.link.href && <Announcement {...ANNOUNCEMENT} />}
       <Nav path={path} {...NAV} />
       <main class="min-h-[60vh]">
         <slot />

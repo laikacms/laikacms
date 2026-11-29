@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// LCMS-886: generate CycloneDX SBOMs for the published packages (laikacms,
-// @laikacms/server, @laikacms/vite-plugin, @laikacms/astro) using pnpm's built-in `pnpm sbom` command (pnpm >=10.16,
+// LCMS-886: generate CycloneDX SBOMs for the published packages (@laikacms/server,
+// laikacli) using pnpm's built-in `pnpm sbom` command (pnpm >=10.16,
 // no extra dependency needed). Run by `pnpm release`, so the release workflow
 // writes them and attaches each to its package's GitHub release (RELEASING.md).
 import { spawnSync } from 'node:child_process';
@@ -11,15 +11,7 @@ import { fileURLToPath } from 'node:url';
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(rootDir, 'sbom');
 
-const packages = [
-  'laikacms',
-  '@laikacms/server',
-  '@laikacms/vite-plugin',
-  '@laikacms/astro',
-  '@laikacms/github',
-  '@laikacms/gitlab',
-  '@laikacms/bitbucket',
-];
+const packages = ['@laikacms/server', 'laikacli'];
 
 mkdirSync(outDir, { recursive: true });
 

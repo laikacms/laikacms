@@ -42,7 +42,7 @@ describe('bootstrapApplication', () => {
     const cms = await readFile(path.join(destination, 'src/cms.ts'), 'utf8');
     expect(cms).toContain("from '@laikacms/decap-cms/laika-app/bare'");
     expect(cms).toContain(`CMS.registerLocale('en', en);`);
-    expect(cms).toContain(`CMS.registerBackend('laika', createLaikaBackend());`);
+    expect(cms).toContain(`CMS.registerBackend('contentia', createContentiaBackend());`);
     // Without these approvals a pnpm install silently skips the build scripts.
     const workspace = await readFile(path.join(destination, 'pnpm-workspace.yaml'), 'utf8');
     expect(workspace).toContain('esbuild: true');
@@ -55,7 +55,7 @@ describe('bootstrapApplication', () => {
 
     const selection = {
       adapter: 'decap',
-      backends: ['laika', 'github'],
+      backends: ['contentia', 'github'],
       widgets: ['string', 'datetime'],
       codecs: [],
       locales: ['nl'],
@@ -90,7 +90,7 @@ describe('bootstrapApplication', () => {
     await bootstrapApplication({
       directory: destination,
       packageManager: 'pnpm',
-      cms: { adapter: 'decap', backends: ['laika'], widgets: ['map'], codecs: [], locales: [] },
+      cms: { adapter: 'decap', backends: ['contentia'], widgets: ['map'], codecs: [], locales: [] },
     });
 
     const packageJson = JSON.parse(await readFile(path.join(destination, 'package.json'), 'utf8'));
@@ -106,7 +106,7 @@ describe('bootstrapApplication', () => {
     await expect(bootstrapApplication({
       directory: destination,
       install: false,
-      cms: { adapter: 'decap', backends: ['laika'], widgets: ['nope'], codecs: [], locales: [] },
+      cms: { adapter: 'decap', backends: ['contentia'], widgets: ['nope'], codecs: [], locales: [] },
     })).rejects.toThrow(/Unknown widgets: nope/);
     await expect(readFile(path.join(destination, 'package.json'), 'utf8')).rejects.toThrow();
   });
@@ -118,7 +118,7 @@ describe('bootstrapApplication', () => {
     await expect(bootstrapApplication({
       directory: destination,
       install: false,
-      cms: { adapter: 'nope', backends: ['laika'], widgets: ['string'], codecs: [], locales: [] },
+      cms: { adapter: 'nope', backends: ['contentia'], widgets: ['string'], codecs: [], locales: [] },
     })).rejects.toThrow(/Unknown CMS "nope"/);
     await expect(readFile(path.join(destination, 'package.json'), 'utf8')).rejects.toThrow();
   });

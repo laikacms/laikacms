@@ -1,17 +1,18 @@
 ---
 layout: ../layouts/Base.astro
-title: Community & backends | Laika CMS
+title: Community | Laika CMS
 ---
 
 import { Community, Card } from '../components/Community';
 
 <Community
-  heading="40+ backends, two contracts, one content API."
+  heading="Built in the open."
   involveHeading="Get involved"
 >
-  The storage layer is where Laika is most extensible. Every tile below is a real StorageRepository
-  that ships today: buckets, SQL, Git, document stores, search indexes, Notion, a graph database.
-  Adapters are small; an author can add the next one.
+  Laika CMS is developed on GitHub. The editor is developed in
+  [laikacms/decap-cms](https://github.com/laikacms/decap-cms), and storage backends are
+  added to [Contentia](https://github.com/contentia-dev/contentia), so a new backend works in Laika
+  as soon as Contentia ships it.
 
   <Card icon="github" title="Repository" blurb="laikacms/laikacms" href="https://github.com/laikacms/laikacms" />
   <Card icon="plug" title="Contributing" blurb="Set up the workspace, send a PR" href="https://github.com/laikacms/laikacms/blob/develop/CONTRIBUTING.md" />

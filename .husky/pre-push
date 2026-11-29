@@ -2,7 +2,9 @@
 # running anything else that might consume stdin.
 refs=$(cat)
 
+pnpm check:effect
 pnpm typecheck
+pnpm check:docs
 pnpm lint
 pnpm test -- --passWithNoTests
 

@@ -2,9 +2,9 @@
 
 Minimal static blog built with [Astro](https://astro.build) and LaikaCMS:
 
-- **`@laikacms/astro`** — content reaches your pages through `astro:content`, so you use
+- **`@contentia/astro`** — content reaches your pages through `astro:content`, so you use
   `getCollection`, `getEntry` and `render` exactly as you would with local markdown files.
-- **Local JSON API** — the integration mounts `/__laika` only while `astro dev` is running.
+- **Local JSON API** — the integration mounts `/__contentia` only while `astro dev` is running.
 - **Bare Decap admin, no CDN** — the non-laika bare app (`@laikacms/decap-cms/laika-app/bare`) is
   bundled by Vite; `src/cms.ts` registers exactly the backends, widgets, and locales this site uses.
 
@@ -17,8 +17,8 @@ backend/widget/locale choices:
 npx laikacli create
 ```
 
-Or, working inside this checkout directly — `starters/pnpm-workspace.yaml` only carries a `link:`
-override for `@laikacms/github`, so no extra build step is needed for the astro starter:
+Or, working inside this checkout directly — the astro starter installs only published packages, so
+no extra build step is needed:
 
 ```bash
 pnpm install
@@ -48,7 +48,7 @@ content/                 # Filesystem content root (git-tracked)
 `src/content.config.ts` declares the collection:
 
 ```ts
-import { documentsLoader } from '@laikacms/astro/loader';
+import { documentsLoader } from '@contentia/astro/loader';
 import { defineCollection, z } from 'astro:content';
 
 const posts = defineCollection({

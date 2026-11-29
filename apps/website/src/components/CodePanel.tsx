@@ -1,55 +1,38 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { hl } from '../highlight';
 import { useCopy } from '../hooks';
-import { IconCheck, IconCopy, IconSwap } from './icons';
+import { IconCheck, IconCopy } from './icons';
 
-/** One entry in the repository-swap demo: rewrites two lines of the sample worker. */
-export interface Repository {
+/** One tab of the hero code panel: a file and its contents. */
+export interface CodeTab {
   id: string;
   label: string;
-  cls: string;
-  path: string;
-  ctor: string;
+  file: string;
+  code: string;
 }
 
 export interface CodePanelProps {
-  file: string;
-  label: string;
-  repositories: Repository[];
+  tabs: CodeTab[];
 }
 
+// Idle and active are separate sets: two utilities for one property on the same element are settled
+// by stylesheet order, not by the order in `className`, so an override appended here would not win.
 const CHIP_BASE =
-  'font-mono text-xs text-code-dim bg-transparent border border-code-line rounded-[7px] py-[5px] px-[11px] cursor-pointer transition-[color,border-color,background] duration-150 hover:text-code-ink hover:border-code-hover';
-const CHIP_ACTIVE =
-  ' text-white bg-indigo border-[color-mix(in_oklab,var(--color-indigo),white_18%)] hover:text-white hover:border-[color-mix(in_oklab,var(--color-indigo),white_18%)]';
+  'font-mono text-xs border rounded-[7px] py-[5px] px-[11px] cursor-pointer transition-[color,border-color,background] duration-150';
+const CHIP_IDLE = ' text-code-dim bg-transparent border-code-line hover:text-code-ink hover:border-code-hover';
+const CHIP_ACTIVE = ' text-white bg-indigo border-[color-mix(in_oklab,var(--color-indigo),white_18%)]';
 
 const COPY_BTN =
   'inline-flex items-center gap-1.5 bg-transparent border border-code-line text-code-dim py-[5px] px-2.5 rounded-[7px] text-xs cursor-pointer transition-[color,border-color] duration-150 hover:text-code-ink hover:border-code-hover';
 
 const LINE = 'flex gap-4 whitespace-pre rounded-[5px] px-1.5 -mx-1.5';
 
-export function CodePanel({ file, label, repositories }: CodePanelProps) {
+export function CodePanel({ tabs }: CodePanelProps) {
   const [active, setActive] = useState(0);
-  const [pulse, setPulse] = useState(0);
   const [copied, copy] = useCopy();
-  const b = repositories[active]!;
-
-  useEffect(() => {
-    setPulse(p => p + 1);
-  }, [active]);
-
-  const code = `import { buildJsonApi } from "laikacms/storage-api";
-import { allowAll } from "laikacms/json-api";
-import { ${b.cls} } from "${b.path}";
-
-const repo = ${b.ctor};
-const api = buildJsonApi({ repo, authorize: allowAll });
-
-// a JSON:API for your content that runs anywhere fetch runs
-export default { fetch: api.fetch };`;
-
-  const lines = code.split('\n');
+  const { file, code } = tabs[active]!;
+  const lines = code.trimEnd().split('\n');
 
   return (
     <div className="relative z-[1] bg-code-bg rounded-[14px] border border-code-edge shadow-[0_2px_4px_rgba(20,23,40,0.2),0_30px_60px_-28px_rgba(31,38,95,0.5)] overflow-hidden text-[13.5px]">
@@ -67,16 +50,14 @@ export default { fetch: api.fetch };`;
         </button>
       </div>
 
-      {/* repo swap row */}
+      {/* tabs */}
       <div className="flex items-center gap-3.5 px-3.5 py-3 border-b border-code-line bg-code-sunk">
-        <span className="text-code-dim text-[11.5px] inline-flex items-center gap-1.5 uppercase tracking-[0.08em] flex-none font-mono">
-          <IconSwap size={15} /> {label}
-        </span>
         <div className="flex gap-[7px] flex-wrap">
-          {repositories.map((s, i) => (
+          {tabs.map((s, i) => (
             <button
               key={s.id}
-              className={CHIP_BASE + (i === active ? CHIP_ACTIVE : '')}
+              className={CHIP_BASE + (i === active ? CHIP_ACTIVE : CHIP_IDLE)}
+              aria-pressed={i === active}
               onClick={() => setActive(i)}
             >
               {s.label}
@@ -86,26 +67,13 @@ export default { fetch: api.fetch };`;
       </div>
 
       {/* code body */}
-      <pre className="m-0 px-4 pt-[18px] pb-5 overflow-x-auto leading-[1.62] font-mono" key={pulse}>
-        {lines.map((ln, i) => {
-          const swapped = i === 1 || i === 3;
-          return (
-            <div
-              key={i}
-              className={
-                LINE +
-                (swapped
-                  ? ' bg-[color-mix(in_oklab,var(--color-indigo),transparent_84%)] animate-swapflash'
-                  : '')
-              }
-            >
-              <span className="text-code-gutter select-none text-right w-[18px] flex-none">
-                {i + 1}
-              </span>
-              <span className="text-code-ink">{ln ? hl(ln) : ' '}</span>
-            </div>
-          );
-        })}
+      <pre className="m-0 px-4 pt-[18px] pb-5 overflow-x-auto leading-[1.62] font-mono">
+        {lines.map((ln, i) => (
+          <div key={i} className={LINE}>
+            <span className="text-code-gutter select-none text-right w-[18px] flex-none">{i + 1}</span>
+            <span className="text-code-ink">{ln ? hl(ln) : " "}</span>
+          </div>
+        ))}
       </pre>
     </div>
   );

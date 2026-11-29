@@ -5,27 +5,26 @@
  * `createEmbeddedLaika` — that helper hardcodes `FileSystemStorageRepository`
  * which requires `node:fs` and is incompatible with the Workers runtime.
  *
- * Instead we wire the lower-level `laikaApi` by hand:
+ * Instead we wire the lower-level `contentiaApi` by hand:
  *   R2StorageRepository (native Cloudflare R2 binding)
  *   → DecapCatalogProvider (reads Decap config from R2)
  *   → CatalogDocumentsRepository
  *   → CatalogAssetsRepository
- *   → laikaApi({ documents, storage, assets, basePath, auth })
+ *   → contentiaApi({ documents, storage, assets, basePath, auth })
  *
  * Doc gap surfaced: there is no `createEmbeddedLaika` equivalent for edge
  * runtimes.  If you need one, open an issue at github.com/laikacms/laikacms.
  */
-import { CatalogAssetsRepository } from 'laikacms/assets-catalog';
-import { collectStream, runTask } from 'laikacms/compat';
-import { DecapCatalogProvider } from 'laikacms/catalog-decap';
-import { CatalogDocumentsRepository } from 'laikacms/documents-catalog';
-import { jsonSerializer } from 'laikacms/storage-serializers-json';
-import { markdownSerializer } from 'laikacms/storage-serializers-markdown';
-import { rawSerializer } from 'laikacms/storage-serializers-raw';
-import { yamlSerializer } from 'laikacms/storage-serializers-yaml';
-import { R2StorageRepository } from 'laikacms/storage/r2';
+import { CatalogAssetsRepository } from 'contentia/assets/catalog';
+import { DecapCatalogProvider } from 'contentia/catalog-decap';
+import { CatalogDocumentsRepository } from 'contentia/documents/catalog';
+import { jsonSerializer } from 'contentia/serializers/json';
+import { markdownSerializer } from 'contentia/serializers/markdown';
+import { rawSerializer } from 'contentia/serializers/raw';
+import { yamlSerializer } from 'contentia/serializers/yaml';
+import { R2StorageRepository } from 'contentia/storage/r2';
 
-import { laikaApi } from '@laikacms/server/api';
+import { contentiaApi } from 'contentia/server/api';
 
 import { decapConfig } from './decap-config.js';
 
@@ -45,7 +44,7 @@ const serializers = {
 };
 
 interface LaikaResources {
-  api: ReturnType<typeof laikaApi>;
+  api: ReturnType<typeof contentiaApi>;
   documents: CatalogDocumentsRepository;
 }
 
@@ -69,7 +68,7 @@ async function getOrCreate(env: Env): Promise<LaikaResources> {
 
   const devToken = env.DEV_TOKEN ?? 'dev-local-laika-token';
 
-  const api = laikaApi({
+  const api = contentiaApi({
     documents,
     storage,
     assets,
@@ -88,7 +87,7 @@ async function getOrCreate(env: Env): Promise<LaikaResources> {
 /** Seed config.yml into R2 if it does not already exist. */
 async function ensureConfig(storage: R2StorageRepository): Promise<void> {
   try {
-    await runTask(storage.getObject('config.yml'));
+    await storage.getObject('config.yml');
     return; // already present
   } catch {
     // NotFoundError — seed it
@@ -96,14 +95,12 @@ async function ensureConfig(storage: R2StorageRepository): Promise<void> {
   try {
     // metadata.extension: 'yml' forces yamlSerializer regardless of defaultFileExtension ('md'),
     // so the stored key in R2 is config.yml — matching what the log and comments say.
-    await runTask(
-      storage.createOrUpdateObject({
+    await       storage.createOrUpdateObject({
         key: 'config.yml',
         type: 'object',
         content: decapConfig as Record<string, unknown>,
         metadata: { extension: 'yml' },
-      }),
-    );
+      });
     console.log('starter-workers-blog: seeded config.yml into R2');
   } catch (err) {
     console.error('starter-workers-blog: failed to seed config.yml into R2', err);
@@ -157,14 +154,12 @@ export default {
     if (pathname === '/' || pathname === '') {
       const { documents } = await getOrCreate(env);
       try {
-        const { items } = await collectStream(
-          documents.listRecords({
+        const { items } = await           documents.listRecords({
             pagination: { page: 1, perPage: 100 },
             folder: 'posts',
             depth: 1,
             type: 'published',
-          }),
-        );
+          }).collect();
 
         const posts = items
           .filter(r => r.type === 'published')
@@ -201,7 +196,7 @@ export default {
       const slug = postMatch[1];
       const { documents } = await getOrCreate(env);
       try {
-        const post = await runTask(documents.getDocument(`posts/${slug}`));
+        const post = await documents.getDocument(`posts/${slug}`);
         const data = post.content as Record<string, unknown>;
         const title = typeof data.title === 'string' ? data.title : slug;
         const body = typeof data.body === 'string' ? data.body : '';
