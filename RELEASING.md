@@ -73,8 +73,9 @@ them.
 1. The repository has an environment `release` whose deployment branches are limited to `main`. The
    publish job runs in it, so a workflow run on any other branch cannot publish.
 2. On npmjs.com, open `@laikacms/server` and `laikacli` (Settings → Trusted publishing) and add
-   GitHub Actions: organization `laikacms`, repository `laikacms`, workflow `release.yml`,
-   environment `release`. The workflow then publishes without any stored npm token.
+   GitHub Actions: the repository [laikacms/laikacms](https://github.com/laikacms/laikacms)
+   (organization and repository have the same name), workflow `release.yml`, environment `release`.
+   The workflow then publishes without any stored npm token.
 3. Until both packages have a trusted publisher, the workflow needs a token: create a granular
    access token on npmjs.com (read and write for the two packages, a short expiry) and add it to the
    `release` environment as the secret `NPM_TOKEN`. Those releases get provenance too. Afterwards,
