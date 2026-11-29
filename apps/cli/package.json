@@ -1,6 +1,6 @@
 {
   "name": "laikacli",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "The Laika CMS command-line interface (`laikacli`, short alias `laika`): scaffold a Laika CMS app from a starter and generate a typed module from the Decap config.",
   "keywords": [
     "laikacms",
