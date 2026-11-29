@@ -35,23 +35,64 @@ moves its Effect range, move the catalog entries in `pnpm-workspace.yaml` in the
 
 ## Release steps
 
-Publishing runs locally. GitHub Actions billing is frozen (see [AGENTS.md](./AGENTS.md)), so nothing
-here publishes from CI.
+Releases are published from `main` by `.github/workflows/release.yml`, not from a laptop. Every
+package then carries npm provenance: a signed statement, in a public log, that it was built from
+that commit by that workflow. npmjs.com shows it on the package page, and users check it with
+`npm audit signatures`.
+
+Work lands on `develop`; promoting `develop` to `main` is what releases.
 
 ```sh
-pnpm run version          # apply the changesets and sync the starters to the new versions
+pnpm run version                # apply the changesets and sync the starters to the new versions
 git commit -am "chore(release): version packages"
-pnpm build
-pnpm release              # check Effect is in sync, write SBOMs, then publish every version that is not on npm yet
-pnpm changeset tag        # tag what was published, e.g. @laikacms/server@7.0.0
 git push origin develop
-git push origin --tags
+git push origin develop:main    # promote: the workflow publishes
 ```
 
-Always publish through pnpm (`pnpm release` runs `changeset publish`, which runs `pnpm publish` per
-package). pnpm resolves `catalog:` ranges into the tarball and npm does not; the `prepack` guard
-(`scripts/check-no-pnpm-catalog-deps.mjs`) stops an npm publish that would ship them. Re-running
-`pnpm release` is safe: versions already on npm are skipped.
+On `main`, the workflow first runs the checks: format, lint, `check:effect`, typecheck,
+`check:docs`, tests and the CLI tarball smoke test (the same ones the husky hooks run), and a
+gitleaks scan of everything reachable from `main`. It publishes only if they all pass. It then
+builds the packages and runs `pnpm release`, which checks Effect is in sync, writes the SBOMs and
+publishes every version that isn't on npm yet (a push without a version bump publishes nothing).
+Last, it pushes the `<package>@<version>` tags and creates a GitHub release per published package,
+e.g. `@laikacms/server@7.0.0`, with the package's changelog entry as its notes and its SBOM
+attached. A prerelease version becomes a GitHub prerelease.
+
+The checks run only on `main`, to keep Actions minutes down; `develop` relies on the hooks. To run
+them on another branch, start the workflow by hand on it (Actions → Release → Run workflow): it runs
+the checks and skips the publish. If gitleaks flags something that isn't a secret, add its
+fingerprint (printed with the finding) to `.gitleaksignore`.
+
+Publishing always goes through pnpm (`pnpm release` runs `changeset publish`, which runs
+`pnpm publish` per package). pnpm resolves `catalog:` ranges into the tarball and npm does not; the
+`prepack` guard (`scripts/check-no-pnpm-catalog-deps.mjs`) stops an npm publish that would ship
+them.
+
+## One-time setup
+
+1. The repository has an environment `release` whose deployment branches are limited to `main`. The
+   publish job runs in it, so a workflow run on any other branch cannot publish.
+2. On npmjs.com, open `@laikacms/server` and `laikacli` (Settings → Trusted publishing) and add
+   GitHub Actions: organization `laikacms`, repository `laikacms`, workflow `release.yml`,
+   environment `release`. The workflow then publishes without any stored npm token.
+3. Until both packages have a trusted publisher, the workflow needs a token: create a granular
+   access token on npmjs.com (read and write for the two packages, a short expiry) and add it to the
+   `release` environment as the secret `NPM_TOKEN`. Those releases get provenance too. Afterwards,
+   delete the secret, revoke the token, and set publishing access to require two-factor
+   authentication and disallow tokens.
+
+## Publishing from your machine
+
+If the workflow can't run, publish from a clean `main` checkout with your own npm credentials. Those
+versions have no provenance, and once publishing access disallows tokens you'd have to allow them
+again first.
+
+```sh
+pnpm build
+pnpm release              # safe to re-run: versions already on npm are skipped
+pnpm changeset tag        # tag what was published, e.g. @laikacms/server@7.0.0
+git push origin --tags
+```
 
 ## Prereleases
 
@@ -68,4 +109,5 @@ on the last stable release. Run `pnpm changeset pre exit` before versioning the 
 ## SBOMs
 
 `pnpm gen-sbom` (run by `pnpm release`) writes a CycloneDX SBOM per published package to `sbom/`
-(gitignored) with pnpm's built-in `pnpm sbom`. See `scripts/generate-sbom.mjs`.
+(gitignored) with pnpm's built-in `pnpm sbom`. The release workflow attaches each one to its
+package's GitHub release. See `scripts/generate-sbom.mjs`.

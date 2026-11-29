@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // LCMS-886: generate CycloneDX SBOMs for the published packages (@laikacms/server,
 // laikacli) using pnpm's built-in `pnpm sbom` command (pnpm >=10.16,
-// no extra dependency needed). Local/publish-time only — never wired into a
-// GitHub Actions workflow (CI billing is org-wide blocked; see RELEASING.md
-// and AGENTS.md).
+// no extra dependency needed). Run by `pnpm release`, so the release workflow
+// writes them and attaches each to its package's GitHub release (RELEASING.md).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
