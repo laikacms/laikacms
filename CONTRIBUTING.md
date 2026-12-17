@@ -12,7 +12,8 @@ pnpm test
 
 ## Local CI gate (husky hooks)
 
-CI checks run locally via husky — there are no GitHub Actions check workflows.
+CI checks run locally via husky — there are no GitHub Actions check workflows. The OpenSSF Scorecard
+and SonarQube Cloud workflows report on pushes to `main`; they gate nothing.
 
 | Hook         | What runs                                                                                                                                                                                                                                             |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

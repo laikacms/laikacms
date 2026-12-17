@@ -9,6 +9,24 @@
   <a href="https://github.com/laikacms/laikacms/pulse"><img src="https://img.shields.io/github/commit-activity/m/laikacms/laikacms/develop" alt="Commit Activity"></a>
   <a href="https://github.com/laikacms/laikacms/commits/develop"><img src="https://img.shields.io/github/last-commit/laikacms/laikacms/develop" alt="Last Commit"></a>
 </p>
+<p align="center">
+  <img
+    src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Flaikacms%2Flaikacms%2Fdevelop%2Fpackage.json&amp;query=%24.engines.node&amp;label=node&amp;color=brightgreen"
+    alt="Node.js"
+  >
+  <img
+    src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Flaikacms%2Flaikacms%2Fdevelop%2Fpackage.json&amp;search=%22packageManager%22%5Cs%2A%3A%5Cs%2A%22pnpm%40%28%5B%5E%22%5D%2B%29%22&amp;replace=%241&amp;label=pnpm&amp;color=orange"
+    alt="pnpm"
+  >
+  <a href="https://github.com/laikacms/laikacms/network/dependencies"><img src="https://img.shields.io/badge/dependencies-view-blue" alt="View dependencies"></a>
+</p>
+<p align="center">
+  <a href="https://scorecard.dev/viewer/?uri=github.com/laikacms/laikacms"><img src="https://api.scorecard.dev/projects/github.com/laikacms/laikacms/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://socket.dev/npm/package/@laikacms/server"><img src="https://socket.dev/api/badge/npm/package/@laikacms/server" alt="Socket supply-chain score"></a>
+  <a href="https://sonarcloud.io/summary/overall?id=echo-sierra-studio_laika-cms"><img src="https://sonarcloud.io/api/project_badges/measure?project=echo-sierra-studio_laika-cms&amp;metric=security_rating" alt="Security Rating"></a>
+  <a href="https://sonarcloud.io/summary/overall?id=echo-sierra-studio_laika-cms"><img src="https://sonarcloud.io/api/project_badges/measure?project=echo-sierra-studio_laika-cms&amp;metric=vulnerabilities" alt="Vulnerabilities"></a>
+  <a href="https://sonarcloud.io/summary/overall?id=echo-sierra-studio_laika-cms"><img src="https://sonarcloud.io/api/project_badges/measure?project=echo-sierra-studio_laika-cms&amp;metric=alert_status" alt="Quality Gate"></a>
+</p>
 
 ---
 
