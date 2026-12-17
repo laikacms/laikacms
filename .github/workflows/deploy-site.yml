@@ -14,6 +14,9 @@ on:
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
 
+env:
+  DO_NOT_TRACK: '1'
+
 permissions:
   contents: read
   pages: write

@@ -16,6 +16,9 @@ on:
       - 'packages/**'
       - 'scripts/*starter-versions*.mjs'
 
+env:
+  DO_NOT_TRACK: '1'
+
 permissions:
   contents: read
 
@@ -81,7 +84,7 @@ jobs:
         run: |
           # Override published deps with the freshly packed local tarballs, so
           # the starter builds against working-tree code, not the registry.
-          # pnpm 11 ignores the package.json "pnpm" field, so overrides go in
+          # pnpm 11+ ignores the package.json "pnpm" field, so overrides go in
           # a pnpm-workspace.yaml (which also keeps pnpm from climbing to the
           # repo root workspace). Never committed — CI-only.
           cat > pnpm-workspace.yaml <<EOF

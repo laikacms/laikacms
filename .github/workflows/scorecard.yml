@@ -1,0 +1,46 @@
+# Run Scorecard only when main changes, alongside the package release workflow.
+# GitHub's default branch is develop, so scorecard-action cannot run here: it
+# requires the default branch even when publication is disabled. The public
+# badge is updated by Scorecard's own crawl; this workflow keeps a report for
+# the commit that releases packages.
+name: Scorecard
+
+on:
+  push:
+    branches: [main]
+
+env:
+  DO_NOT_TRACK: '1'
+
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download Scorecard CLI
+        env:
+          SCORECARD_VERSION: 5.7.0
+          SCORECARD_SHA256: 3b08ec0a8681806c3e744ec9210742a502c7d66f06f25523b70f7128738235d3
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/scorecard.tar.gz" \
+            "https://github.com/ossf/scorecard/releases/download/v${SCORECARD_VERSION}/scorecard_${SCORECARD_VERSION}_linux_amd64.tar.gz"
+          echo "${SCORECARD_SHA256}  $RUNNER_TEMP/scorecard.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/scorecard.tar.gz" -C "$RUNNER_TEMP" scorecard
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Analyze release commit
+        env:
+          GITHUB_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          scorecard --repo=github.com/laikacms/laikacms \
+            --commit="$GITHUB_SHA" --format=json --output=scorecard.json
+          jq -r '"OpenSSF Scorecard: \(.score)/10"' scorecard.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save Scorecard report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-report
+          path: scorecard.json

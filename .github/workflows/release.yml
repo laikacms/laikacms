@@ -1,19 +1,16 @@
 name: Release
 
-# Publishes the npm packages from main, with provenance: npm records that each
-# tarball was built from this commit by this workflow, and users can check it
-# with `npm audit signatures`. `changeset publish` skips versions that are
-# already on npm, so a push to main without a version bump publishes nothing.
+# Stages the npm packages from main, with provenance. A staged version is not
+# installable until it is approved on npm.
 #
-# Nothing is published unless the checks pass: the same format, lint, Effect,
+# Nothing is staged unless the checks pass: the same format, lint, Effect,
 # typecheck, doc-import, test and CLI smoke checks the husky hooks run, plus a gitleaks
 # scan of everything reachable from main. They run only here, on main, to keep
 # Actions minutes down; develop relies on the hooks. A manual run on any other
-# branch runs the checks and skips the publish.
+# branch runs the checks and skips the staging.
 #
-# npm accepts the publish through trusted publishing (OIDC), so no npm token
-# has to be stored. NPM_TOKEN is the fallback for a package that has no trusted
-# publisher yet (RELEASING.md).
+# npm accepts the stage through trusted publishing (OIDC), so no npm token is
+# needed.
 on:
   push:
     branches: [main]
@@ -22,14 +19,14 @@ on:
 permissions:
   contents: read
 
-# One release at a time, and never cancel one halfway through publishing.
+# One release at a time, and never cancel one halfway through staging.
 concurrency:
   group: release
   cancel-in-progress: false
 
 env:
-  # Don't install husky's hooks: the pre-push hook would run the whole test
-  # suite again on `git push --tags`. The checks job has already run it.
+  DO_NOT_TRACK: '1'
+  # Don't install husky's hooks: the checks job runs what they run.
   HUSKY: '0'
 
 jobs:
@@ -56,9 +53,10 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       # Every commit reachable from this one, not just the ones in this push.
-      # Known false positives are listed by fingerprint in .gitleaksignore.
+      # Known false positives are listed by fingerprint in
+      # .github/.gitleaksignore.
       - name: Scan the history
-        run: gitleaks git --redact --verbose --no-banner --log-opts='--full-history HEAD' .
+        run: gitleaks git --gitleaks-ignore-path=.github/.gitleaksignore --redact --verbose --no-banner --log-opts='--full-history HEAD' .
 
   checks:
     name: Check and test
@@ -69,8 +67,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      # Cached here, unlike the publish job: this job publishes nothing, and the
-      # publish job installs and builds from scratch.
+      # Cached here, unlike the staging job: this job stages nothing, and the
+      # staging job installs and builds from scratch.
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -96,14 +94,14 @@ jobs:
           node scripts/smoke-cli-tarball.mjs
 
   npm:
-    name: Publish to npm
+    name: Stage on npm
     needs: [secrets, checks]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: release
     permissions:
-      contents: write # push the release tags and create the GitHub releases
-      id-token: write # trusted publishing and provenance
+      contents: read
+      id-token: write # trusted staging and provenance
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,30 +109,21 @@ jobs:
           fetch-depth: 0
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      # No dependency cache: a poisoned cache entry would end up in what we publish.
+      # No dependency cache: a poisoned cache entry would end up in what we stage.
+      # No registry-url either: an npm auth entry would keep pnpm from
+      # exchanging the job's OIDC identity for a staging credential.
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-          registry-url: https://registry.npmjs.org
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm turbo run build --filter='./packages/*' --filter=laikacli
-      - name: Publish
-        env:
-          # pnpm reads PNPM_CONFIG_*, not NPM_CONFIG_*. Set explicitly so a
-          # token-authenticated publish gets provenance too.
-          PNPM_CONFIG_PROVENANCE: 'true'
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Stages every version that isn't on npm yet: a push without a version bump
+      # stages nothing. Always through pnpm, which resolves `catalog:` ranges
+      # into the tarballs.
+      - name: Stage packages
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          pnpm release
-      # changeset publish tags each package it publishes; no tag, no release.
-      - name: Push tags and create the GitHub releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git push origin --tags
-          node scripts/create-github-releases.mjs
+          pnpm -r --filter './packages/*' --filter laikacli \
+            stage publish --tag latest --access public
