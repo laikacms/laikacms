@@ -49,7 +49,7 @@ Docs are in `docs/` (served at laikacms.com/docs). Link to Contentia docs with a
 - Expose Effect types in public APIs
 - **Let Effect drift from Contentia.** The `effect` and `@effect/*` catalog ranges must equal the
   `effect` range the installed `contentia` declares, and packages take Effect from the catalog only.
-  `pnpm check:effect` enforces it in the pre-push hook and at the start of `pnpm release`. Upgrading
+  `pnpm check:effect` enforces it in the pre-push hook and in the release workflow. Upgrading
   Contentia and its Effect range is one change.
 - **Create `.github/workflows/*.yml` files.** GitHub Actions billing is frozen fleet-wide
   (2026-06-17). New checks belong in husky hooks / `package.json` scripts. Existing workflows are

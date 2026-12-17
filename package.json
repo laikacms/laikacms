@@ -20,8 +20,6 @@
     "check:effect": "node scripts/check-effect-sync.mjs",
     "build:starters": "node scripts/build-starters.mjs",
     "smoke:cli": "pnpm build && node scripts/smoke-cli-tarball.mjs",
-    "gen-sbom": "node scripts/generate-sbom.mjs",
-    "release": "pnpm check:effect && pnpm gen-sbom && changeset publish",
     "prepare": "husky"
   },
   "devDependencies": {

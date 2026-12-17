@@ -93,7 +93,7 @@ checks every import path in the docs against the versions this repository instal
 Laika CMS builds on Contentia, which is in alpha. Pin exact versions (`pnpm add -E`), commit your
 lockfile, and upgrade one package at a time with its changelog open.
 
-[RELEASING.md](./RELEASING.md) has the bump rules and the release steps.
+[RELEASING.md](./RELEASING.md) has the bump rules.
 
 ## History
 

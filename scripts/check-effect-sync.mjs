@@ -14,7 +14,7 @@
  *   3. a workspace package pins `effect` or `@effect/*` itself instead of using the catalog, or
  *   4. the lockfile resolves more than one `effect` version.
  *
- * Runs in the pre-push hook and at the start of `pnpm release`.
+ * Runs in the pre-push hook and in the release workflow.
  *
  * Run: node scripts/check-effect-sync.mjs
  */
