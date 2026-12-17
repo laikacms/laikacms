@@ -12,10 +12,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@contentia/decap": "^0.1.0-alpha.2",
+    "@contentia/decap": "^0.1.0-alpha.3",
     "@laikacms/decap-cms": "^4.2.0",
     "@laikacms/server": "^7.0.0",
-    "contentia": "^0.1.0-alpha.2",
+    "contentia": "^0.1.0-alpha.3",
     "express": "^5.1.0",
     "prismjs": "^1.30.0",
     "react": "^19.2.8",
@@ -34,6 +34,6 @@
     "vite": "^8.2.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   }
 }

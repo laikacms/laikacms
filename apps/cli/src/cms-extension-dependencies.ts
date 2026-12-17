@@ -94,8 +94,8 @@ async function scanModule(
   const source = await readFile(cleanPath, 'utf8');
   const [imports] = parse(source);
   for (const imported of imports) {
-    if (!imported.n) continue;
-    const specifier = stripQuery(imported.n);
+    if (!imported.specifier) continue;
+    const specifier = stripQuery(imported.specifier);
     if (specifier.startsWith('.') || specifier.startsWith('/')) {
       const resolved = await resolveRelativeModule(path.dirname(cleanPath), specifier);
       if (resolved) await scanModule(resolved, visited, externalImports);

@@ -13,10 +13,10 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.0.10",
-    "@contentia/decap": "^0.1.0-alpha.2",
+    "@contentia/decap": "^0.1.0-alpha.3",
     "@laikacms/decap-cms": "^4.2.0",
     "@laikacms/server": "^7.0.0",
-    "contentia": "^0.1.0-alpha.2",
+    "contentia": "^0.1.0-alpha.3",
     "hono": "^4.12.31",
     "react": "^19.2.8",
     "react-dom": "^19.2.4"
@@ -30,6 +30,6 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   }
 }

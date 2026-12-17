@@ -78,13 +78,13 @@
     "prepack": "node ../../scripts/check-no-pnpm-catalog-deps.mjs"
   },
   "dependencies": {
-    "contentia": "^0.1.0-alpha.2",
     "effect": "catalog:default"
   },
   "peerDependencies": {
-    "@ai-sdk/anthropic": "^4.0.16",
-    "@ai-sdk/openai": "^4.0.16",
-    "ai": "^7.0.31"
+    "contentia": "catalog:default",
+    "@ai-sdk/anthropic": "catalog:ai",
+    "@ai-sdk/openai": "catalog:ai",
+    "ai": "catalog:ai"
   },
   "peerDependenciesMeta": {
     "@ai-sdk/anthropic": {
@@ -103,11 +103,12 @@
     "@hono/node-server": "catalog:server",
     "@types/node": "catalog:types",
     "ai": "catalog:ai",
+    "contentia": "catalog:default",
     "rimraf": "catalog:tools",
     "typescript": "catalog:tools",
     "vitest": "catalog:tools"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24"
   }
 }

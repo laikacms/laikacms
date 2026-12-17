@@ -27,7 +27,7 @@ describe('bootstrapApplication', () => {
     });
     const packageJson = JSON.parse(await readFile(path.join(destination, 'package.json'), 'utf8'));
     expect(packageJson.name).toBe('@example/my-blog');
-    expect(packageJson.engines).toEqual({ node: '24.x' });
+    expect(packageJson.engines).toEqual({ node: '>=24' });
     expect(await readFile(path.join(destination, 'src/pages/index.astro'), 'utf8'))
       .toContain('Example Journal');
     const admin = await readFile(path.join(destination, 'src/pages/admin/index.astro'), 'utf8');

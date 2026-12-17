@@ -417,7 +417,7 @@ Open `http://localhost:5000` (or wherever `serve` binds) to access the Decap CMS
 ## 6. Production deployment
 
 The `contentiaApi` server is a standard Node.js process and can be deployed anywhere that supports
-Node.js 22 or later.
+Node.js 24 or later.
 
 ### Key requirement
 

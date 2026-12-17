@@ -18,10 +18,19 @@
   `createEmbeddedLaika()` takes the same options as before. The `documents`, `storage` and `assets`
   repositories on the object it returns are Contentia repositories.
 
-  It depends on `contentia` `^0.1.0-alpha.2`, where the API and login servers are subpaths of the
-  core package (`contentia/server/api`, `contentia/server/oauth2`) and repository results are
-  awaited directly: `await laika.documents.getDocument(key)` and `.collect()` on a listing replace
-  `runTask` and `collectStream`.
+  `contentia` `^0.1.0-alpha.3` is a required peer dependency, so your app and `@laikacms/server`
+  always share one Contentia copy. Install it next to the server package:
+
+  ```bash
+  pnpm add contentia@^0.1.0-alpha.3
+  ```
+
+  In that release the API and login servers are subpaths of the core package
+  (`contentia/server/api`, `contentia/server/oauth2`) and repository results are awaited directly:
+  `await laika.documents.getDocument(key)` and `.collect()` on a listing replace `runTask` and
+  `collectStream`.
+
+  The minimum Node.js version is now 24.
 
 ## 6.0.0
 

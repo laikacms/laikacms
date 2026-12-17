@@ -2,9 +2,8 @@
 
 ## Requirements
 
-- Node.js `24.x` and pnpm `>=8 <11` (see the root `package.json`'s `engines` field). The repo's
-  `packageManager` field pins the exact pnpm version — run `corepack use pnpm@<version>` (or install
-  that pnpm globally) if `pnpm --version` doesn't match.
+- Node.js 24 or later and pnpm `12.23.0`. The root `packageManager` field pins pnpm; enable Corepack
+  or install that version globally if `pnpm --version` doesn't match.
 
 ## Clone and install
 

@@ -15,7 +15,7 @@ packages:
 # `contentia` copy. Mirrors the `overrides` block in starter-opfs-blog/package.json
 # (honored on a standalone install; ignored for members of this workspace).
 overrides:
-  contentia: "^0.1.0-alpha.2"
+  contentia: "^0.1.0-alpha.3"
   # TEMPORARY: the published @laikacms/server@6.0.0 still depends on `laikacms`, the package
   # Contentia replaced. Link the workspace build until the Contentia-based major is on npm, then
   # delete this line (`pnpm version` moves the starters' ranges to the new release).
@@ -29,4 +29,6 @@ allowBuilds:
   workerd: true
 
 minimumReleaseAgeExclude:
+  - 'contentia'
+  - '@contentia/*'
   - '@esbuild/openharmony-arm64@0.28.2'

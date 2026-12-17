@@ -12,9 +12,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@contentia/decap": "^0.1.0-alpha.2",
+    "@contentia/decap": "^0.1.0-alpha.3",
     "@laikacms/decap-cms": "^4.2.0",
-    "contentia": "^0.1.0-alpha.2",
+    "contentia": "^0.1.0-alpha.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.4"
   },
@@ -27,6 +27,6 @@
     "wrangler": "^4.78.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   }
 }

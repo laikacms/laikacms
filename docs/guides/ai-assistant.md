@@ -5,11 +5,12 @@ It authenticates a Bearer token, streams a model response through the Vercel AI 
 conversations through consumer-supplied callbacks.
 
 ```bash
-pnpm add @laikacms/server ai @ai-sdk/anthropic
+pnpm add @laikacms/server contentia@alpha ai @ai-sdk/anthropic
 ```
 
-`ai` and the `@ai-sdk/*` provider are only needed when you mount these endpoints; swap
-`@ai-sdk/anthropic` for whichever provider you use.
+`contentia` is a required peer dependency of `@laikacms/server`. `ai` and the `@ai-sdk/*` provider
+are only needed when you mount these endpoints; swap `@ai-sdk/anthropic` for whichever provider you
+use.
 
 ## Wiring example
 

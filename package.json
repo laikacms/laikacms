@@ -25,25 +25,25 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.1",
+    "@changesets/cli": "catalog:tools",
     "@eslint/js": "catalog:lint",
     "@types/node": "catalog:types",
     "@typescript-eslint/eslint-plugin": "catalog:lint",
     "@typescript-eslint/parser": "catalog:lint",
     "@vitest/coverage-v8": "catalog:tools",
     "vitest": "catalog:tools",
-    "dprint": "^0.54.0",
+    "dprint": "catalog:tools",
     "eslint": "catalog:lint",
     "globals": "catalog:lint",
-    "husky": "^9.1.7",
+    "husky": "catalog:tools",
     "rimraf": "catalog:tools",
     "turbo": "catalog:tools",
     "typescript": "catalog:tools",
     "typescript-eslint": "catalog:lint"
   },
-  "packageManager": "pnpm@11.20.0",
+  "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": "24.x",
-    "pnpm": ">=11 <12"
+    "node": ">=24",
+    "pnpm": ">=12 <13"
   }
 }
