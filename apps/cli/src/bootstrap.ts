@@ -94,9 +94,14 @@ const assertEmptyDestination = async (destination: string): Promise<void> => {
   if (entries.length > 0) throw new Error(`Destination is not empty: ${destination}`);
 };
 
-const runCommand = (directory: string, command: string, args: readonly string[]): Promise<void> =>
+const runCommand = (
+  directory: string,
+  command: string,
+  args: readonly string[],
+  env: NodeJS.ProcessEnv = {},
+): Promise<void> =>
   new Promise((resolve, reject) => {
-    const child = spawn(command, [...args], { cwd: directory, stdio: 'inherit' });
+    const child = spawn(command, [...args], { cwd: directory, stdio: 'inherit', env: { ...process.env, ...env } });
     child.once('error', reject);
     child.once(
       'exit',
@@ -104,8 +109,19 @@ const runCommand = (directory: string, command: string, args: readonly string[])
     );
   });
 
-const installDependencies = (directory: string, packageManager: PackageManager): Promise<void> =>
-  runCommand(directory, packageManager, ['install']);
+// A scaffolded project has no lockfile to honor: every install here writes it, and the second one
+// extends it with optional peers. pnpm and Yarn turn on frozen/immutable installs when they detect
+// CI, so opt out explicitly. npm and bun never freeze on their own.
+const installDependencies = (directory: string, packageManager: PackageManager): Promise<void> => {
+  switch (packageManager) {
+    case 'pnpm':
+      return runCommand(directory, 'pnpm', ['install', '--no-frozen-lockfile']);
+    case 'yarn':
+      return runCommand(directory, 'yarn', ['install'], { YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' });
+    default:
+      return runCommand(directory, packageManager, ['install']);
+  }
+};
 
 // The extension analyzer reads installed ESM files without evaluating them.
 // Yarn's PnP zip archives are intentionally opaque to ordinary filesystem
